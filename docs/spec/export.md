@@ -1,0 +1,28 @@
+---
+id: export
+type: spec
+title: The JSON export
+status: draft
+summary: docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
+---
+
+# The JSON export
+
+## Command [D-0011]
+
+`docket-ship export --json` prints one JSON object to stdout and exits 0, even
+when the check finds errors (they are part of the output). Other tools,
+including the dashboard, read this and never parse doc files themselves.
+
+## Shape
+
+| Key | Holds |
+| --- | ----- |
+| `format` | Integer version of this shape; changes only when a key is removed or changes meaning |
+| `conventions` | The conventions version the project's copy declares, such as `v1` |
+| `tool_version` | The script's `VERSION` |
+| `docs` | One object per doc: every header key, plus `path` (relative to the project root) and `cites` (ids cited in the body) |
+| `issues` | One object per check finding: `path`, `line`, `level`, `message` |
+
+Header lists stay lists and empty values are `null`. Keys within a doc follow
+the header order.

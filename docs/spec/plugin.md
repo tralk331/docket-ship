@@ -8,14 +8,14 @@ summary: Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that 
 
 # The Claude Code plugin
 
-The repo root is the plugin and its marketplace [D-0007]:
+The plugin lives in `cli/`, and the repo root holds its marketplace [D-0012]:
 
 | Path | What |
 | ---- | ---- |
-| `.claude-plugin/plugin.json` | Manifest, name `docket-ship` |
-| `.claude-plugin/marketplace.json` | One entry, `source: "./"` |
-| `skills/<name>/SKILL.md` | The four skills |
-| `hooks/hooks.json`, `hooks/register.ts` | The check-after-edit hook |
+| `.claude-plugin/marketplace.json` | At the repo root; one entry, `source: "./cli"` |
+| `cli/.claude-plugin/plugin.json` | Manifest, name `docket-ship` |
+| `cli/skills/<name>/SKILL.md` | The four skills |
+| `cli/hooks/hooks.json`, `cli/hooks/register.ts` | The check-after-edit hook |
 
 ## Skills
 
@@ -31,7 +31,7 @@ offers `init` when the project has no `docket-ship.cfg`.
 
 ## Hook [D-0008]
 
-`hooks/register.ts` hooks `tool.call` for `Edit` and `Write`:
+`cli/hooks/register.ts` hooks `tool.call` for `Edit` and `Write`:
 
 - It acts after a successful call on a `.md` file under a `docs/` folder,
   except `INDEX.md`.

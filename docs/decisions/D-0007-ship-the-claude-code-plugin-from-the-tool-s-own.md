@@ -2,12 +2,12 @@
 id: D-0007
 type: decision
 title: Ship the Claude Code plugin from the tool's own repo
-status: accepted
+status: superseded
 date: 2026-11-12
 summary: The repo root is both the plugin and its marketplace, so the script and conventions ship inside it unchanged.
 affects: [plugin, distribution]
 supersedes: []
-superseded_by:
+superseded_by: D-0012
 ---
 
 ## Context

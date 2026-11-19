@@ -2,12 +2,12 @@
 id: D-0002
 type: decision
 title: Keep docs as files in the project repo
-status: accepted
+status: superseded
 date: 2026-11-12
 summary: No external tracker; markdown in the repo, with git as the history.
 affects: [distribution]
 supersedes: []
-superseded_by:
+superseded_by: D-0010
 ---
 
 ## Context
