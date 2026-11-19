@@ -7,7 +7,7 @@
 - [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0003, T-0005, T-0006, T-0013
 - [dashboard](spec/dashboard.md) · draft · The team dashboard — A self-hosted, read-only web view of every project's specs, decisions and tickets, built from the CLI's JSON export of each repo. · open: T-0011, T-0012
 - [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the single Python file, CONVENTIONS.md and the plugin; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0001, T-0004, T-0010
-- [export](spec/export.md) · draft · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools. · open: T-0009
+- [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
 - [plugin](spec/plugin.md) · active · The Claude Code plugin — Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that checks docs after every edit. · open: T-0008, T-0010
 
 ## Decisions
@@ -35,11 +35,10 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 - [T-0006](work/T-0006-check-references-from-code-into-docs.md) · open · Check references from code into docs · specs: checks
 - [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0008](work/T-0008-test-the-plugin-live-in-a-claude-code-session.md) · open · Test the plugin live in a Claude Code session · specs: plugin
-- [T-0009](work/T-0009-add-docket-ship-export-json.md) · open · Add docket-ship export --json · specs: export
 - [T-0010](work/T-0010-move-the-repo-to-the-monorepo-layout.md) · open · Move the repo to the monorepo layout · specs: plugin, distribution · blocked by: T-0009
 - [T-0011](work/T-0011-build-the-read-only-team-dashboard.md) · open · Build the read-only team dashboard · specs: dashboard · blocked by: T-0010
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0013](work/T-0013-decide-which-ticket-fields-teams-need.md) · open · Decide which ticket fields teams need · specs: checks
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
 
-1 closed (`docket-ship list tickets --status done`).
+2 closed (`docket-ship list tickets --status done`).

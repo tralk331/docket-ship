@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import shutil
 import tempfile
 import unittest
@@ -222,6 +223,49 @@ class ProjectTest(unittest.TestCase):
         _, out = run(self.root, "refs", "D-0001")
         self.assertIn("docs/spec/orders.md:9: Uses [D-0001].", out)
         self.assertIn("docs/work/T-0002-x.md:1: decisions: D-0001", out)
+
+    def export(self):
+        run(self.root, "index")
+        code, out = run(self.root, "export", "--json")
+        return code, json.loads(out)
+
+    def test_export_clean_project(self):
+        self.spec("Orders are governed by `governOrder`. [D-0001] See `D-0099`.")
+        self.decision(1)
+        self.ticket(1)
+        code, data = self.export()
+        self.assertEqual(code, 0)
+        self.assertEqual(data["format"], ds.EXPORT_FORMAT)
+        self.assertEqual(data["conventions"], "v1")
+        self.assertEqual(data["tool_version"], ds.VERSION)
+        self.assertEqual(data["issues"], [])
+        by_id = {d["id"]: d for d in data["docs"]}
+        self.assertEqual(set(by_id), {"orders", "D-0001", "T-0001"})
+        spec = by_id["orders"]
+        self.assertEqual(list(spec)[:5], ["id", "type", "title", "status", "summary"])
+        self.assertEqual(spec["path"], "docs/spec/orders.md")
+        self.assertEqual(spec["cites"], ["D-0001"])  # the backticked id is an example
+
+    def test_export_list_and_empty_values(self):
+        self.spec("[D-0001]")
+        self.decision(1)
+        _, data = self.export()
+        decision = next(d for d in data["docs"] if d["id"] == "D-0001")
+        self.assertEqual(decision["affects"], ["orders"])
+        self.assertEqual(decision["supersedes"], [])
+        self.assertIsNone(decision["superseded_by"])
+
+    def test_export_includes_errors_and_still_exits_0(self):
+        self.spec("Uses [D-0042].")
+        code, data = self.export()
+        self.assertEqual(code, 0)
+        self.assertIn({"path": "docs/spec/orders.md", "line": 9, "level": "error",
+                       "message": "cites D-0042, which does not exist"}, data["issues"])
+
+    def test_export_requires_json_flag(self):
+        with self.assertRaises(SystemExit):
+            with contextlib.redirect_stderr(io.StringIO()):
+                ds.main(["--root", str(self.root), "export"])
 
 
 class ParserTest(unittest.TestCase):

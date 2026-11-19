@@ -112,6 +112,7 @@ These docs are read by agents as much as by people, so tokens count.
 ```
 docket-ship check [--strict]        validate everything; exit 1 on errors (and on warnings with --strict)
 docket-ship index                   regenerate docs/INDEX.md
+docket-ship export --json           every doc and check result as JSON, for other tools
 docket-ship new decision "Title" [--affects a,b] [--supersedes D-0003]
 docket-ship new ticket "Title" [--specs a,b] [--decisions D-0001]
 docket-ship new spec <slug> "Title"

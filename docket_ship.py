@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import re
 import shutil
 import sys
@@ -16,6 +17,10 @@ from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 VERSION = "0.1.0"
+# The shape `export --json` prints. Bump only when a key is removed or changes
+# meaning; adding a key is not a new format (decision D-0011).
+EXPORT_FORMAT = 1
+CONVENTIONS_MARK = re.compile(r"<!--\s*docket-ship-conventions\s+(v\d+)\s*-->")
 TOOL_DIR = Path(__file__).resolve().parent
 CONVENTIONS = "CONVENTIONS.md"
 CONFIG = "docket-ship.cfg"
@@ -776,6 +781,40 @@ def cmd_check(project: Project, args) -> int:
     return 1 if errors or (args.strict and warnings) else 0
 
 
+def export(project: Project) -> dict:
+    """Everything other tools may read about a project; the only interface for them (D-0011)."""
+    conventions = None
+    local = project.docs_dir / CONVENTIONS
+    if local.exists():
+        mark = CONVENTIONS_MARK.search(local.read_text(encoding="utf-8"))
+        conventions = mark.group(1) if mark else None
+
+    docs = []
+    for doc in project.docs:
+        entry = {key: (None if value == "" else value) for key, value in doc.meta.items()}
+        entry["path"] = project.rel(doc.path)
+        # Same rule as check: an id in backticks is an example, not a citation.
+        entry["cites"] = sorted({cited for _, line in doc.body()
+                                 for cited in CITE.findall(INLINE_CODE.sub("", line))
+                                 if cited != doc.id})
+        docs.append(entry)
+
+    return {
+        "format": EXPORT_FORMAT,
+        "conventions": conventions,
+        "tool_version": VERSION,
+        "docs": docs,
+        "issues": [{"path": project.rel(i.path), "line": i.line, "level": i.level,
+                    "message": i.message} for i in check(project)],
+    }
+
+
+def cmd_export(project: Project, args) -> int:
+    # Exits 0 even when the check finds errors: they are part of the output.
+    print(json.dumps(export(project), indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="docket-ship", description=__doc__.split("\n")[0])
     parser.add_argument("--root", help="project root (default: nearest folder with docket-ship.cfg)")
@@ -788,6 +827,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--strict", action="store_true", help="fail on warnings too")
     p.add_argument("--fix", action="store_true", help="regenerate docs/INDEX.md first")
     sub.add_parser("index", help="regenerate docs/INDEX.md")
+    p = sub.add_parser("export", help="print every doc and check result for other tools")
+    # Required so that a later format (say --csv) never changes what plain `export` means.
+    p.add_argument("--json", action="store_true", required=True, help="print JSON (the only format)")
 
     p = sub.add_parser("new", help="create a decision, ticket or spec")
     p.add_argument("kind", choices=["decision", "ticket", "spec"])
@@ -838,7 +880,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "index":
         print("wrote %s" % project.rel(write_index(project)))
         return 0
-    return {"check": cmd_check, "new": cmd_new, "list": cmd_list, "refs": cmd_refs,
+    return {"check": cmd_check, "export": cmd_export, "new": cmd_new, "list": cmd_list, "refs": cmd_refs,
             "supersede": cmd_supersede}[args.command](project, args)
 
 
