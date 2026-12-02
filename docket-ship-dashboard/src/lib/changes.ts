@@ -32,8 +32,40 @@ const FINISHED = new Set(['done', 'dropped']);
 export const SEEN_KEY = 'docket-ship:seen';
 export const SESSION_KEY = 'docket-ship:session-baseline';
 
-export function snapshotOf(overview: Overview): Seen {
-  return Object.fromEntries(overview.sheets.map((s) => [s.name, s.snapshot]));
+/** Anything that carries per-repo statuses: overview sheets or register repos. */
+export interface Tracked {
+  name: string;
+  snapshot: Record<string, string>;
+  recent: string[];
+}
+
+export function snapshotOf(repos: Tracked[]): Seen {
+  return Object.fromEntries(repos.map((r) => [r.name, r.snapshot]));
+}
+
+/**
+ * `${repo}/${id}` of every live ticket and decision that changed: against the
+ * baseline when there is one, else decisions dated in the last 7 days. A repo
+ * the baseline has never seen counts nothing as changed.
+ */
+export function changedKeys(repos: Tracked[], baseline: Seen | null): Set<string> {
+  const keys = new Set<string>();
+  for (const repo of repos) {
+    const before = baseline?.[repo.name];
+    if (baseline && !before) continue;
+    for (const [id, status] of Object.entries(repo.snapshot)) {
+      if (FINISHED.has(status)) continue;
+      if (before ? before[id] !== status : repo.recent.includes(id)) keys.add(`${repo.name}/${id}`);
+    }
+  }
+  return keys;
+}
+
+/** Delta numbers for the changed keys, in the order the page lists them. */
+export function numberInOrder(listed: string[], changed: Set<string>): Map<string, number> {
+  const delta = new Map<string, number>();
+  for (const key of listed) if (changed.has(key) && !delta.has(key)) delta.set(key, delta.size + 1);
+  return delta;
 }
 
 /**
@@ -52,12 +84,10 @@ export function computeChanges(overview: Overview, baseline: Seen | null): Chang
     const before = baseline?.[sheet.name];
     // A repo this browser has never seen counts nothing as changed.
     if (baseline && !before) continue;
-    const changed = new Set<string>();
-    for (const [id, status] of Object.entries(sheet.snapshot)) {
-      if (FINISHED.has(status)) continue;
-      const isChange = before ? before[id] !== status : sheet.recent.includes(id);
-      if (isChange) changed.add(id);
-    }
+    const prefix = `${sheet.name}/`;
+    const changed = new Set(
+      [...changedKeys([sheet], baseline)].map((key) => key.slice(prefix.length)),
+    );
     const listed = new Set<string>();
     for (const r of sheet.revisions) {
       listed.add(r.id);
@@ -105,14 +135,14 @@ function parse(text: string | null): Seen | null {
  * Reads the session's baseline (fixing it on the session's first page view)
  * and records the current statuses as seen. Browser only.
  */
-export function takeBaseline(overview: Overview): Seen | null {
+export function takeBaseline(current: Seen): Seen | null {
   try {
     let stored = sessionStorage.getItem(SESSION_KEY);
     if (stored === null) {
       stored = localStorage.getItem(SEEN_KEY) ?? 'none';
       sessionStorage.setItem(SESSION_KEY, stored);
     }
-    localStorage.setItem(SEEN_KEY, JSON.stringify(snapshotOf(overview)));
+    localStorage.setItem(SEEN_KEY, JSON.stringify(current));
     return parse(stored);
   } catch {
     // Storage blocked: behave as a first visit.

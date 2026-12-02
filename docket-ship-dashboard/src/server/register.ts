@@ -10,7 +10,8 @@ import { promisify } from 'node:util';
 import * as v from 'valibot';
 import { env } from 'virtual:solid-env/server';
 
-import type { Overview, Sheet } from '../lib/overview-types';
+import type { Overview, Register, Repo, Sheet } from '../lib/overview-types';
+import { normalizeDocs, type RawDoc } from './docs';
 import { buildSheet, type ExportResult } from './sheet';
 
 const run = promisify(execFile);
@@ -22,6 +23,10 @@ const ConfigSchema = v.object({
       name: v.pipe(v.string(), v.minLength(1)),
       /** A local checkout, relative to the config file. */
       path: v.pipe(v.string(), v.minLength(1)),
+      /** The repo on its web host, e.g. https://github.com/org/repo. */
+      webUrl: v.optional(v.pipe(v.string(), v.url())),
+      /** A file link template with {branch} and {path}, for hosts whose links differ from GitHub's. */
+      fileUrl: v.optional(v.pipe(v.string(), v.includes('{path}'))),
     }),
   ),
 });
@@ -131,12 +136,11 @@ function dateLabel(now: Date): string {
   return `${get('weekday')} ${get('day')} ${get('month')} ${get('year')}`;
 }
 
-export async function readOverview(): Promise<Overview> {
+/** Loads the config and makes sure every repo has been read at least once. */
+async function fresh(): Promise<{ config: Config; now: Date } | { error: Overview['configError']; now: Date }> {
   const now = new Date();
   const loaded = await loadConfig();
-  if ('error' in loaded) {
-    return { dateLabel: dateLabel(now), intervalMinutes: 10, sheets: [], configError: loaded.error };
-  }
+  if ('error' in loaded) return { error: loaded.error, now };
   const { config, dir } = loaded;
   const stale = Date.now() - lastRefresh > config.refreshMinutes * 60_000;
   const missing = config.repos.some((r) => !reads.has(r.name));
@@ -148,23 +152,53 @@ export async function readOverview(): Promise<Overview> {
     // refresh in the background.
     if (missing) await inflight;
   }
+  return { config, now };
+}
 
+function metaOf(name: string, now: Date) {
+  const read = reads.get(name);
+  return {
+    read,
+    meta: {
+      name,
+      branch: read?.branch ?? null,
+      commit: read?.commit ?? null,
+      readLabel: read?.readAt ? timeLabel(read.readAt, now) : null,
+      failure: read?.failure ? { at: timeLabel(read.failure.at, now), message: read.failure.message } : null,
+    },
+  };
+}
+
+export async function readOverview(): Promise<Overview> {
+  const state = await fresh();
+  if ('error' in state) {
+    return { dateLabel: dateLabel(state.now), intervalMinutes: 10, sheets: [], configError: state.error };
+  }
+  const { config, now } = state;
   const sheets: Sheet[] = config.repos.map((repo) => {
-    const read = reads.get(repo.name);
-    return buildSheet(
-      {
-        name: repo.name,
-        branch: read?.branch ?? null,
-        commit: read?.commit ?? null,
-        readLabel: read?.readAt ? timeLabel(read.readAt, now) : null,
-        failure: read?.failure
-          ? { at: timeLabel(read.failure.at, now), message: read.failure.message }
-          : null,
-      },
-      read?.data ?? null,
+    const { read, meta } = metaOf(repo.name, now);
+    return buildSheet(meta, read?.data ?? null, now);
+  });
+  return { dateLabel: dateLabel(now), intervalMinutes: config.refreshMinutes, sheets, configError: null };
+}
+
+export async function readRegister(): Promise<Register> {
+  const state = await fresh();
+  if ('error' in state) {
+    return { dateLabel: dateLabel(state.now), intervalMinutes: 10, repos: [], configError: state.error };
+  }
+  const { config, now } = state;
+  const repos: Repo[] = config.repos.map((repo) => {
+    const { read, meta } = metaOf(repo.name, now);
+    const docs = normalizeDocs(
+      repo.name,
+      (read?.data?.docs ?? []) as RawDoc[],
+      { webUrl: repo.webUrl, fileUrl: repo.fileUrl, branch: meta.branch },
       now,
     );
+    // The same snapshot and recent list the overview's sheet carries.
+    const sheet = buildSheet(meta, read?.data ?? null, now);
+    return { ...meta, issues: read?.data?.issues ?? [], docs, snapshot: sheet.snapshot, recent: sheet.recent };
   });
-
-  return { dateLabel: dateLabel(now), intervalMinutes: config.refreshMinutes, sheets, configError: null };
+  return { dateLabel: dateLabel(now), intervalMinutes: config.refreshMinutes, repos, configError: null };
 }

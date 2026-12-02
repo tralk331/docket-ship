@@ -1,6 +1,6 @@
 {
   "refreshMinutes": 10,
   "repos": [
-    { "name": "docket-ship", "path": ".." }
+    { "name": "docket-ship", "path": "..", "webUrl": "https://github.com/tralk331/docket-ship" }
   ]
 }

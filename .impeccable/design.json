@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T23:00:00Z",
+  "generatedAt": "2026-12-02T23:59:00Z",
   "title": "Design System: docket-ship",
   "extensions": {
     "colorMeta": {
@@ -158,7 +158,7 @@
     "typographyMeta": {
       "headline": {
         "displayName": "Headline",
-        "purpose": "The page heading; one per page."
+        "purpose": "The page heading of every view; one per page."
       },
       "title": {
         "displayName": "Title",
@@ -178,15 +178,19 @@
       },
       "nav": {
         "displayName": "Nav",
-        "purpose": "Masthead tabs (600 when current) and the heading's date line."
+        "purpose": "Masthead tabs (600 when current), the heading's context line and breadcrumb trail, filter selects."
+      },
+      "summary": {
+        "displayName": "Summary",
+        "purpose": "A document's summary under its title block; max 68ch."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Register rows and empty-state lines."
+        "purpose": "Register rows in every view, and empty-state lines."
       },
       "meta": {
         "displayName": "Meta",
-        "purpose": "Dates, supersedes, notice meta, notes, branch and commit."
+        "purpose": "Dates, row meta lines, notes, branch and commit, the read-only meta line."
       },
       "label": {
         "displayName": "Label",
@@ -194,7 +198,7 @@
       },
       "id": {
         "displayName": "Id",
-        "purpose": "Decision and ticket ids in register blue; paths and commits in mono without the blue."
+        "purpose": "Decision, ticket and spec ids in register blue; paths and commits in mono without the blue; ids not in the repository in graphite soft."
       }
     },
     "shadows": [],
@@ -232,12 +236,12 @@
       {
         "name": "sheet-frame",
         "value": "1.5px solid #2a2f36",
-        "purpose": "Sheet frame and title-block bounds."
+        "purpose": "Sheet frame, title-block bounds, the filter bar's base and the rule above a document summary."
       },
       {
         "name": "divider",
         "value": "1px solid #9aa3ae",
-        "purpose": "Title-block cell dividers, table-head rules."
+        "purpose": "Title-block cell dividers, column-head and group-head rules, idle filter selects, label tags."
       },
       {
         "name": "row-divider",
@@ -265,9 +269,9 @@
       "name": "Masthead Tabs",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Masthead navigation: current view in register blue, unbuilt views inert in graphite faint.",
-      "html": "<header class=\"ds-mast\"><a class=\"ds-mark\" href=\"#\">docket-ship</a><nav aria-label=\"Views\"><ul class=\"ds-tabs\"><li><a class=\"ds-tab\" href=\"#\" aria-current=\"page\">Overview</a></li><li><a class=\"ds-tab\" href=\"#\">Projects</a></li><li><span class=\"ds-tab ds-tab-inert\" aria-disabled=\"true\">Tickets</span></li><li><span class=\"ds-tab ds-tab-inert\" aria-disabled=\"true\">Decisions</span></li></ul></nav></header>",
-      "css": ".ds-mast { display: flex; align-items: center; gap: 32px; padding: 12px 32px; background: var(--color-sheet, #fff); border-bottom: 2px solid var(--color-graphite, #2a2f36); font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-mark { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: var(--color-graphite, #2a2f36); text-decoration: none; } .ds-tabs { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; } .ds-tab { display: block; padding: 6px 12px; border-radius: 3px; font-size: 0.875rem; color: var(--color-graphite, #2a2f36); text-decoration: none; white-space: nowrap; transition: color 150ms, background-color 150ms; } .ds-tab:hover { background: var(--color-titleblock, #e4e8ee); } .ds-tab[aria-current=page], .ds-tab[aria-current=page]:hover { background: var(--color-register, #2b5fa8); color: #fff; font-weight: 600; } .ds-tab-inert, .ds-tab-inert:hover { color: var(--color-graphite-faint, #7d8691); background: none; cursor: default; } .ds-tab:focus-visible, .ds-mark:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
+      "description": "Masthead navigation: four views, the current one in register blue.",
+      "html": "<header class=\"ds-mast\"><a class=\"ds-mark\" href=\"#\">docket-ship</a><nav aria-label=\"Views\"><ul class=\"ds-tabs\"><li><a class=\"ds-tab\" href=\"#\" aria-current=\"page\">Overview</a></li><li><a class=\"ds-tab\" href=\"#\">Projects</a></li><li><a class=\"ds-tab\" href=\"#\">Tickets</a></li><li><a class=\"ds-tab\" href=\"#\">Decisions</a></li></ul></nav></header>",
+      "css": ".ds-mast { display: flex; align-items: center; gap: 32px; padding: 12px 32px; background: var(--color-sheet, #fff); border-bottom: 2px solid var(--color-graphite, #2a2f36); font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-mark { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: var(--color-graphite, #2a2f36); text-decoration: none; } .ds-tabs { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; } .ds-tab { display: block; padding: 6px 12px; border-radius: 3px; font-size: 0.875rem; color: var(--color-graphite, #2a2f36); text-decoration: none; white-space: nowrap; transition: color 150ms, background-color 150ms; } .ds-tab:hover { background: var(--color-titleblock, #e4e8ee); } .ds-tab[aria-current=page], .ds-tab[aria-current=page]:hover { background: var(--color-register, #2b5fa8); color: #fff; font-weight: 600; } .ds-tab:focus-visible, .ds-mark:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
     },
     {
       "name": "Sheet with Title Block",
@@ -294,6 +298,22 @@
       "css": ".ds-cn { list-style: none; margin: 0; padding: 0; max-width: 28rem; background: var(--color-sheet, #fff); border-top: 1px solid var(--color-rule, #9aa3ae); font-family: 'Archivo Variable', system-ui, sans-serif; color: var(--color-graphite, #2a2f36); } .ds-cn li { display: grid; grid-template-columns: 4.75rem 1fr; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--color-titleblock, #e4e8ee); font-size: 0.8125rem; line-height: 1.5; } .ds-cn a { align-self: start; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; color: var(--color-register, #2b5fa8); text-decoration: none; } .ds-cn a:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-cn a:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; } .ds-cn-meta { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; font-size: 0.75rem; color: var(--color-graphite-soft, #565f6b); } .ds-prio { font-stretch: condensed; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-graphite, #2a2f36); } .ds-urgent, .ds-held { color: var(--color-revision, #c0352b); } .ds-doing { font-weight: 600; color: var(--color-register, #2b5fa8); } .ds-cn-more { max-width: 28rem; margin: 0; padding: 8px 12px; font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.75rem; color: var(--color-graphite-soft, #565f6b); }"
     },
     {
+      "name": "Ticket Register Row",
+      "kind": "custom",
+      "refersTo": "register-row",
+      "description": "A ticket in the Tickets and project views: id column, title, a meta line of words (doing, @assignee, for <spec>, label tags) and a red hold chain beneath, under a priority band head (the Urgent head is red).",
+      "html": "<div class=\"ds-tr\"><h3 class=\"ds-band\"><span class=\"ds-label ds-red\">Urgent</span><span>1</span></h3><ol><li class=\"ds-tr-row\"><a class=\"ds-id\" href=\"#\">T-0012</a><span>Package the dashboard for self-hosting<span class=\"ds-tr-meta\"><span class=\"ds-doing\">doing</span><span>@ana</span><span>for <a class=\"ds-id\" href=\"#\">dashboard</a></span><a class=\"ds-tag\" href=\"#\">infra</a></span><span class=\"ds-tr-hold\">held by <a class=\"ds-id ds-red\" href=\"#\">T-0011</a><span class=\"ds-soft\"> Build the read-only team dashboard</span>, itself held by <a class=\"ds-id ds-red\" href=\"#\">T-0009</a></span></span></li></ol></div>",
+      "css": ".ds-tr { max-width: 40rem; background: var(--color-sheet, #fff); border: 1.5px solid var(--color-graphite, #2a2f36); font-family: 'Archivo Variable', system-ui, sans-serif; color: var(--color-graphite, #2a2f36); } .ds-tr ol { list-style: none; margin: 0; padding: 0; } .ds-band { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 12px 12px 4px; border-bottom: 1px solid var(--color-rule, #9aa3ae); font-size: 0.75rem; font-weight: 400; color: var(--color-graphite-soft, #565f6b); } .ds-label { font-stretch: condensed; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-graphite-soft, #565f6b); } .ds-tr-row { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 6px 12px; border-bottom: 1px solid var(--color-titleblock, #e4e8ee); font-size: 0.8125rem; line-height: 1.5; } .ds-id { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; color: var(--color-register, #2b5fa8); text-decoration: none; } .ds-id:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-id:focus-visible, .ds-tag:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; } .ds-tr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; font-size: 0.75rem; color: var(--color-graphite-soft, #565f6b); } .ds-doing { font-weight: 600; color: var(--color-register, #2b5fa8); } .ds-tag { padding: 0 4px; border: 1px solid var(--color-rule, #9aa3ae); font-size: 0.6875rem; line-height: 1rem; color: var(--color-graphite-soft, #565f6b); text-decoration: none; } .ds-tag:hover { border-color: var(--color-graphite, #2a2f36); color: var(--color-graphite, #2a2f36); } .ds-tr-hold { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--color-revision, #c0352b); } .ds-red { color: var(--color-revision, #c0352b); } .ds-soft { color: var(--color-graphite-soft, #565f6b); }"
+    },
+    {
+      "name": "Filter Bar",
+      "kind": "input",
+      "refersTo": "filter-select",
+      "description": "Condensed labels over square native selects; an active filter gets a register-blue border, and a Clear link closes the row. Filters live in the URL and apply on change.",
+      "html": "<form class=\"ds-filters\" role=\"search\" aria-label=\"Filters\"><label class=\"ds-field\"><span class=\"ds-label\">Project</span><select class=\"ds-select ds-select-on\"><option>Any</option><option selected>docket-ship</option></select></label><label class=\"ds-field\"><span class=\"ds-label\">Status</span><select class=\"ds-select\"><option>Open or doing</option><option>open</option><option>doing</option></select></label><label class=\"ds-field\"><span class=\"ds-label\">Assignee</span><select class=\"ds-select\"><option>Anyone</option></select></label><a class=\"ds-clear\" href=\"#\">Clear filter</a></form>",
+      "css": ".ds-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 10px 12px; max-width: 40rem; background: var(--color-sheet, #fff); border: 1.5px solid var(--color-graphite, #2a2f36); font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-field { display: flex; flex-direction: column; gap: 2px; } .ds-label { font-stretch: condensed; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-graphite-soft, #565f6b); } .ds-select { height: 32px; min-width: 7rem; max-width: 12rem; padding: 0 6px; border: 1px solid var(--color-rule, #9aa3ae); border-radius: 0; background: var(--color-sheet, #fff); color: var(--color-graphite, #2a2f36); font: inherit; font-size: 0.875rem; } .ds-select-on { border-color: var(--color-register, #2b5fa8); font-weight: 500; } .ds-select:focus-visible, .ds-clear:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; } .ds-clear { padding-bottom: 6px; font-size: 0.875rem; color: var(--color-register, #2b5fa8); text-decoration: underline; text-underline-offset: 0.2em; }"
+    },
+    {
       "name": "Trouble and Warning Notes",
       "kind": "custom",
       "refersTo": "note-trouble",
@@ -305,14 +325,14 @@
       "name": "Inline Link",
       "kind": "custom",
       "refersTo": "tab",
-      "description": "The system has no buttons yet; actions are register-blue underlined links.",
-      "html": "<p class=\"ds-p\">This view does not exist. <a class=\"ds-link\" href=\"#\">Go to the register</a></p>",
-      "css": ".ds-p { font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.875rem; color: var(--color-graphite-soft, #565f6b); } .ds-link { font-weight: 500; color: var(--color-register, #2b5fa8); text-decoration: underline; text-underline-offset: 0.2em; } .ds-link:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
+      "description": "Actions are register-blue underlined links; quiet links (project names, assignees) keep their text colour with a rule-grey underline.",
+      "html": "<p class=\"ds-p\">This view does not exist. <a class=\"ds-link\" href=\"#\">Go to the register</a> · Project <a class=\"ds-quiet\" href=\"#\">docket-ship</a></p>",
+      "css": ".ds-p { font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.875rem; color: var(--color-graphite-soft, #565f6b); } .ds-link { font-weight: 500; color: var(--color-register, #2b5fa8); text-decoration: underline; text-underline-offset: 0.2em; } .ds-link:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; } .ds-quiet { color: var(--color-graphite, #2a2f36); text-decoration: underline; text-decoration-color: var(--color-rule, #9aa3ae); text-underline-offset: 0.2em; } .ds-quiet:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
     }
   ],
   "narrative": {
     "northStar": "The Drawing Register",
-    "overview": "The dashboard reads like an engineering drawing set laid out on a light table. Each project is a sheet: a framed rectangle with a name row, a title block of labelled cells, a revision table of decisions, and a list of change notices for open tickets. Graphite ink on drawing film carries everything; register blue marks what you can follow (navigation, ids, the current view); revision red is the drafter's markup pen and appears only where something changed or is in trouble.\n\nDensity is that of a working document, not a marketing page: 13px rows, 11px condensed caps labels, cells divided by hairline rules, no decoration beyond the frame. Structure comes from rules and cell grids, never from cards, shadows or tinted panels. The system refuses the tracker dashboard of KPI tiles, rounded cards and status pills.\n\nThe design hook and detector run on this project, so every new surface is checked against these rules as it is written.",
+    "overview": "The dashboard reads like an engineering drawing set laid out on a light table. Each project is a sheet: a framed rectangle with a name row, a title block of labelled cells, a revision table of decisions, and a list of change notices for open tickets. Graphite ink on drawing film carries everything; register blue marks what you can follow (navigation, ids, the current view); revision red is the drafter's markup pen and appears only where something changed or is in trouble. The other views are the same drawing set seen another way: Tickets and Decisions are single long registers drawn on one sheet, Projects is a register of sheets, and each project and each document gets its own title block.\n\nDensity is that of a working document, not a marketing page: 13px rows, 11px condensed caps labels, cells divided by hairline rules, no decoration beyond the frame. Structure comes from rules and cell grids, never from cards, shadows or tinted panels. The system refuses the tracker dashboard of KPI tiles, rounded cards and status pills.\n\nThe design hook and detector run on this project, so every new surface is checked against these rules as it is written.",
     "keyCharacteristics": [
       "Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs.",
       "Title blocks as `<dl>` cell grids divided by 1px rules, never as stat cards.",
@@ -328,7 +348,7 @@
       },
       {
         "name": "The Never Colour Alone Rule",
-        "body": "Every red or blue state carries a word: \"held by T-0011\", \"urgent\", \"doing\", \"1 error\", \"failed 19:42\". A delta triangle carries a number and a screen-reader phrase \"(changed since your last visit)\". Colour reinforces the word; it never replaces it.",
+        "body": "Every red or blue state carries a word: \"held by T-0011\", \"urgent\", \"doing\", \"1 error\", \"failed 19:42\". A delta triangle carries a number and a screen-reader phrase \"(changed since your last visit)\". Colour reinforces the word; it never replaces it, and it sits on the trouble word alone: in \"open · held\" only \"held\" is red, and in a hold chain the blocking ticket's title stays graphite soft.",
         "section": "colors"
       },
       {
@@ -359,12 +379,14 @@
       "**Do** set every decision and ticket id in JetBrains Mono, register blue, and keep ids in a fixed-width first column.",
       "**Do** mark changes with a revision cloud and a delta triangle together, plus words for screen readers.",
       "**Do** attach a word to every coloured state, as in the state vocabulary table.",
-      "**Do** keep inert, unbuilt views visible in the masthead, in graphite faint with `aria-disabled`."
+      "**Do** draw every view on a sheet: filter bar, title block, ruled column head, then rows on the shared 5.25rem id column.",
+      "**Do** colour only the trouble word itself (\"open · held\": only \"held\" is red), and set non-accepted decision status in parentheses after the title.",
+      "**Do** keep filters in the URL and apply them on change; mark an active filter with a register-blue border."
     ],
     "donts": [
       "**Don't** use KPI tiles, rounded cards or coloured status pills; states are words in a row, not badges.",
       "**Don't** add shadows, gradients or tinted panels to separate content; use rules and frames.",
-      "**Don't** round anything beyond 3px, and keep 3px for tabs.",
+      "**Don't** round anything beyond 3px, and keep 3px for tabs; selects and label tags are square.",
       "**Don't** use revision red for anything that is not a change or a problem, and never let colour alone carry a state.",
       "**Don't** use register blue for emphasis or headings; it is for references and the current location.",
       "**Don't** add motion beyond the 150ms colour change on tab hover until a motion rule is recorded here."

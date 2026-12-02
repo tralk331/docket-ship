@@ -1,15 +1,14 @@
 import { For, Show } from 'solid-js';
 
+import { decisionsHref, projectsHref, ticketsHref } from '../lib/links';
 import { paths } from '../router';
 
-// The views from docs/spec/dashboard.md. Only the overview exists so far;
-// the others are listed so the shape of the product is visible, and stay
-// inert until they are built.
-const VIEWS: { label: string; href?: () => string }[] = [
+// The views from docs/spec/dashboard.md.
+const VIEWS: { label: string; href: () => string }[] = [
   { label: 'Overview', href: () => paths() },
-  { label: 'Tickets' },
-  { label: 'Decisions' },
-  { label: 'Projects' },
+  { label: 'Tickets', href: () => ticketsHref() },
+  { label: 'Decisions', href: () => decisionsHref() },
+  { label: 'Projects', href: () => projectsHref() },
 ];
 
 export default function Masthead(props: { current?: string; meta?: string }) {
@@ -23,28 +22,13 @@ export default function Masthead(props: { current?: string; meta?: string }) {
           <For each={VIEWS}>
             {(view) => (
               <li>
-                <Show
-                  when={view.href}
-                  fallback={
-                    <span
-                      aria-disabled="true"
-                      class="block cursor-default whitespace-nowrap rounded-[3px] px-3 py-1.5 text-sm text-graphite-faint"
-                    >
-                      {view.label}
-                      <span class="sr-only"> (not available yet)</span>
-                    </span>
-                  }
+                <a
+                  href={view.href()}
+                  aria-current={props.current === view.label ? 'page' : undefined}
+                  class="block whitespace-nowrap rounded-[3px] px-3 py-1.5 text-sm text-graphite no-underline transition-colors duration-150 hover:bg-titleblock aria-[current=page]:bg-register aria-[current=page]:hover:bg-register aria-[current=page]:font-semibold aria-[current=page]:text-white"
                 >
-                  {(href) => (
-                    <a
-                      href={href()()}
-                      aria-current={props.current === view.label ? 'page' : undefined}
-                      class="block whitespace-nowrap rounded-[3px] px-3 py-1.5 text-sm text-graphite no-underline transition-colors duration-150 hover:bg-titleblock aria-[current=page]:bg-register aria-[current=page]:hover:bg-register aria-[current=page]:font-semibold aria-[current=page]:text-white"
-                    >
-                      {view.label}
-                    </a>
-                  )}
-                </Show>
+                  {view.label}
+                </a>
               </li>
             )}
           </For>

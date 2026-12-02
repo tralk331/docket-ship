@@ -5,7 +5,8 @@ import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import Delta from '../components/Delta';
 import Masthead from '../components/Masthead';
 import ProjectSheet from '../components/ProjectSheet';
-import { computeChanges, takeBaseline, type Seen } from '../lib/changes';
+import { readMeta } from '../components/parts';
+import { computeChanges, snapshotOf, takeBaseline, type Seen } from '../lib/changes';
 import { getOverview } from '../lib/register';
 
 export const route = {
@@ -28,7 +29,7 @@ export default function Overview() {
   createEffect(
     () => overview(),
     (data) => {
-      setBaseline(takeBaseline(data));
+      setBaseline(takeBaseline(snapshotOf(data.sheets)));
     },
   );
   const changes = createMemo(() => computeChanges(overview(), baseline()));
@@ -41,11 +42,7 @@ export default function Overview() {
     return total ? 'decided in the last 7 days' : 'Nothing decided in the last 7 days';
   };
 
-  const meta = () => {
-    const o = overview();
-    const repos = `${o.sheets.length} ${o.sheets.length === 1 ? 'repository' : 'repositories'}`;
-    return `Read-only · ${repos} · read every ${o.intervalMinutes} min`;
-  };
+  const meta = () => readMeta(overview().sheets.length, overview().intervalMinutes);
 
   return (
     <>

@@ -1,53 +1,16 @@
 import { For, Show } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import type { Closed } from '../lib/changes';
-import type { Issue, Notice, Sheet } from '../lib/overview-types';
-import Delta from './Delta';
+import { projectHref, ticketsHref } from '../lib/links';
+import type { Notice, Sheet } from '../lib/overview-types';
+import { Cell, Changed, DocLink, Label, PriorityTag, RepoNotes, RowId, TitleBlock, plural } from './parts';
 
-const ISSUES_SHOWN = 3;
-
-function Label(props: { children: JSX.Element }) {
-  return (
-    <span class="font-stretch-condensed text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-graphite-soft">
-      {props.children}
-    </span>
-  );
-}
-
-/** One labelled cell of the title block. */
-function Cell(props: { label: string; children: JSX.Element; trouble?: boolean; count?: boolean }) {
-  return (
-    <div class="bg-sheet px-3 py-1.5">
-      <dt>
-        <Label>{props.label}</Label>
-      </dt>
-      <dd
-        class={[
-          props.count ? 'text-lg font-bold' : 'text-[0.9375rem] font-medium',
-          props.trouble ? 'text-revision' : 'text-graphite',
-        ]}
-      >
-        {props.children}
-      </dd>
-    </div>
-  );
-}
-
-function Changed() {
-  return <span class="sr-only"> (changed since your last visit)</span>;
-}
-
-function SectionHead(props: { children: JSX.Element; id: string }) {
+function SectionHead(props: { children: string; id: string }) {
   return (
     <h3 id={props.id} class="px-3 pb-1 pt-3">
       <Label>{props.children}</Label>
     </h3>
   );
-}
-
-function plural(n: number, word: string) {
-  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
 function checkText(sheet: Sheet) {
@@ -57,51 +20,29 @@ function checkText(sheet: Sheet) {
   return 'passes';
 }
 
-function IssueList(props: { issues: Issue[] }) {
-  const shown = () => props.issues.slice(0, ISSUES_SHOWN);
-  return (
-    <ul class="space-y-1">
-      <For each={shown()}>
-        {(issue) => (
-          <li class="break-words">
-            <span class="font-mono text-[0.6875rem]">
-              {issue.path}
-              {issue.line ? `:${issue.line}` : ''}
-            </span>{' '}
-            {issue.message}
-          </li>
-        )}
-      </For>
-      <Show when={props.issues.length > ISSUES_SHOWN}>
-        <li>+{props.issues.length - ISSUES_SHOWN} more</li>
-      </Show>
-    </ul>
-  );
-}
-
-function NoticeMeta(props: { notice: Notice }) {
+function NoticeMeta(props: { notice: Notice; repo: string }) {
   const n = () => props.notice;
   const has = () => n().priority !== 'normal' || n().status === 'doing' || n().assignee || n().heldBy.length;
   return (
     <Show when={has()}>
       <span class="mt-0.5 flex flex-wrap gap-x-2 text-xs text-graphite-soft">
-        <Show when={n().priority !== 'normal'}>
-          <span
-            class={[
-              'font-stretch-condensed font-semibold uppercase tracking-[0.06em]',
-              n().priority === 'urgent' && 'text-revision',
-              n().priority === 'high' && 'text-graphite',
-            ]}
-          >
-            {n().priority}
-          </span>
-        </Show>
+        <PriorityTag priority={n().priority} />
         <Show when={n().status === 'doing'}>
           <span class="font-semibold text-register">doing</span>
         </Show>
         <Show when={n().assignee}>{(who) => <span>@{who()}</span>}</Show>
         <Show when={n().heldBy.length}>
-          <span class="text-revision">held by {n().heldBy.join(', ')}</span>
+          <span class="text-revision">
+            held by{' '}
+            <For each={n().heldBy}>
+              {(id, i) => (
+                <>
+                  {i() > 0 ? ', ' : ''}
+                  <DocLink repo={props.repo} id={id} class="text-revision!" />
+                </>
+              )}
+            </For>
+          </span>
         </Show>
       </span>
     </Show>
@@ -119,14 +60,14 @@ export default function ProjectSheet(props: {
   const key = (id: string) => `${s().name}/${id}`;
   const slug = () => s().name.replace(/[^a-z0-9-]/gi, '-');
   const neverRead = () => s().readLabel === null;
-  const errors = () => s().issues.filter((i) => i.level === 'error');
-  const warnings = () => s().issues.filter((i) => i.level === 'warning');
 
   return (
     <section aria-labelledby={`sheet-${slug()}`} class="flex flex-col border-[1.5px] border-graphite bg-sheet">
       <div class="flex items-baseline justify-between gap-3 px-3 py-2.5">
         <h2 id={`sheet-${slug()}`} class="text-xl font-bold tracking-[-0.01em]">
-          {s().name}
+          <a href={projectHref(s().name)} class="text-graphite no-underline hover:underline">
+            {s().name}
+          </a>
         </h2>
         <Show when={s().branch}>
           <span class="truncate font-mono text-xs text-graphite-soft">
@@ -136,7 +77,7 @@ export default function ProjectSheet(props: {
         </Show>
       </div>
 
-      <dl class="grid grid-cols-3 gap-px border-y-[1.5px] border-graphite bg-rule">
+      <TitleBlock class="grid-cols-3 border-y-[1.5px] border-graphite">
         <Cell label="Open" count>{neverRead() ? '–' : s().counts.open}</Cell>
         <Cell label="Doing" count>{neverRead() ? '–' : s().counts.doing}</Cell>
         <Cell label="Blocked" count trouble={s().counts.blocked > 0}>
@@ -149,30 +90,13 @@ export default function ProjectSheet(props: {
           {s().failure ? `failed ${s().failure!.at}` : (s().readLabel ?? '–')}
         </Cell>
         <Cell label="Latest rev">
-          <span class="font-mono text-[0.8125rem] font-medium">{s().latestRev ?? '–'}</span>
+          <Show when={s().latestRev} fallback="–">
+            {(id) => <DocLink repo={s().name} id={id()} class="text-[0.8125rem]" />}
+          </Show>
         </Cell>
-      </dl>
+      </TitleBlock>
 
-      <Show when={s().failure}>
-        {(failure) => (
-          <div role="note" class="mx-3 mt-3 border border-dashed border-revision px-2.5 py-2 text-xs text-revision">
-            Could not read this repository at {failure().at}: {failure().message}{' '}
-            {neverRead() ? 'Nothing has been read from it yet.' : `Showing the read from ${s().readLabel}.`}
-          </div>
-        )}
-      </Show>
-      <Show when={errors().length}>
-        <div role="note" class="mx-3 mt-3 border border-dashed border-revision px-2.5 py-2 text-xs text-revision">
-          <p class="mb-1 font-semibold">docket-ship check found {plural(errors().length, 'error')}</p>
-          <IssueList issues={errors()} />
-        </div>
-      </Show>
-      <Show when={warnings().length}>
-        <div role="note" class="mx-3 mt-3 border border-dashed border-rule px-2.5 py-2 text-xs text-graphite-soft">
-          <p class="mb-1 font-semibold text-graphite">{plural(warnings().length, 'check warning')}</p>
-          <IssueList issues={warnings()} />
-        </div>
-      </Show>
+      <RepoNotes failure={s().failure} readLabel={s().readLabel} issues={s().issues} class="mx-3 mt-3" />
 
       <Show when={!neverRead()}>
         <SectionHead id={`rev-${slug()}`}>Revisions</SectionHead>
@@ -197,17 +121,26 @@ export default function ProjectSheet(props: {
                     { 'revision-cloud': props.delta(key(r.id)) !== undefined },
                   ]}
                 >
-                  <span class="flex items-center gap-1.5 self-start pt-px">
-                    <Show when={props.delta(key(r.id))}>{(n) => <Delta n={n()} />}</Show>
-                    <span class="font-mono text-xs font-medium text-register">{r.id}</span>
-                  </span>
+                  <RowId delta={props.delta(key(r.id))}>
+                    <DocLink repo={s().name} id={r.id} />
+                  </RowId>
                   <span>
                     {r.title}
                     <Show when={r.status !== 'accepted'}>
                       <span class="ml-1.5 text-xs text-graphite-soft">({r.status})</span>
                     </Show>
                     <Show when={r.supersedes.length}>
-                      <span class="block text-xs text-graphite-soft">supersedes {r.supersedes.join(', ')}</span>
+                      <span class="block text-xs text-graphite-soft">
+                        supersedes{' '}
+                        <For each={r.supersedes}>
+                          {(id, i) => (
+                            <>
+                              {i() > 0 ? ', ' : ''}
+                              <DocLink repo={s().name} id={id} />
+                            </>
+                          )}
+                        </For>
+                      </span>
                     </Show>
                     <Show when={props.delta(key(r.id))}>
                       <Changed />
@@ -239,10 +172,9 @@ export default function ProjectSheet(props: {
                     { 'revision-cloud': props.delta(key(t.id)) !== undefined },
                   ]}
                 >
-                  <span class="flex items-center gap-1.5 self-start pt-px">
-                    <Show when={props.delta(key(t.id))}>{(n) => <Delta n={n()} />}</Show>
-                    <span class="font-mono text-xs font-medium text-register">{t.id}</span>
-                  </span>
+                  <RowId delta={props.delta(key(t.id))}>
+                    <DocLink repo={s().name} id={t.id} />
+                  </RowId>
                   <span class="flex flex-col">
                     <span>
                       {t.title}
@@ -250,7 +182,7 @@ export default function ProjectSheet(props: {
                         <Changed />
                       </Show>
                     </span>
-                    <NoticeMeta notice={t} />
+                    <NoticeMeta notice={t} repo={s().name} />
                   </span>
                 </li>
               )}
@@ -258,7 +190,9 @@ export default function ProjectSheet(props: {
           </ol>
           <Show when={s().noticeTotal > s().notices.length}>
             <p class="px-3 py-2 text-xs text-graphite-soft">
-              +{s().noticeTotal - s().notices.length} more open
+              <a href={ticketsHref({ project: s().name })} class="text-register underline">
+                +{s().noticeTotal - s().notices.length} more open
+              </a>
               <Show when={props.hidden.tickets}>
                 <span class="text-revision"> · {props.hidden.tickets} of them changed</span>
               </Show>
@@ -272,10 +206,9 @@ export default function ProjectSheet(props: {
             <For each={props.closed}>
               {(c) => (
                 <li class="revision-cloud grid grid-cols-[4.75rem_1fr] gap-3 border-b border-titleblock px-3 py-1.5 text-[0.8125rem] text-graphite-soft">
-                  <span class="flex items-center gap-1.5">
-                    <Show when={props.delta(c.key)}>{(n) => <Delta n={n()} />}</Show>
-                    <span class="font-mono text-xs font-medium">{c.id}</span>
-                  </span>
+                  <RowId delta={props.delta(c.key)}>
+                    <DocLink repo={s().name} id={c.id} class="text-graphite-soft!" />
+                  </RowId>
                   <span>{c.title}</span>
                 </li>
               )}

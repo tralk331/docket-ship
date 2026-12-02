@@ -29,3 +29,4 @@ Thumbs.db
 
 # Dashboard config: local repo paths differ per machine (see dashboard.config.example.json)
 dashboard.config.json
+.impeccable
