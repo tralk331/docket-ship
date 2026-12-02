@@ -1,0 +1,6 @@
+{
+  "refreshMinutes": 10,
+  "repos": [
+    { "name": "docket-ship", "path": ".." }
+  ]
+}

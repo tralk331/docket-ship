@@ -1,1 +1,70 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* The Drawing Register: drawing film, graphite, register blue, and revision
+   red reserved for markup and trouble. */
+@theme {
+  --color-film: #fbfcfd;
+  --color-sheet: #ffffff;
+  --color-graphite: #2a2f36;
+  --color-graphite-soft: #565f6b;
+  --color-graphite-faint: #7d8691;
+  --color-rule: #9aa3ae;
+  --color-titleblock: #e4e8ee;
+  --color-register: #2b5fa8;
+  --color-register-tint: #dbe6f5;
+  --color-revision: #c0352b;
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-film);
+    color: var(--color-graphite);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    scrollbar-color: var(--color-rule) var(--color-film);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-register-tint);
+    color: var(--color-graphite);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-register);
+    outline-offset: 2px;
+    border-radius: 1px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+@layer components {
+  /* The revision cloud: a scalloped outline drawn around a changed entry, as
+     a drafter marks a revision. It overlays the row, so it never moves
+     layout when it appears after hydration. */
+  .revision-cloud {
+    position: relative;
+  }
+  .revision-cloud::after {
+    content: '';
+    position: absolute;
+    /* Drawn inside the row: shallow scallops sit in its padding, clear of
+       the sheet frame, the table's head rule and the text. */
+    inset: 0 2px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 100%, transparent 4.25px, var(--color-revision) 4.25px 5.5px, transparent 6px)
+        top / 12px 6px repeat-x,
+      radial-gradient(circle at 50% 0, transparent 4.25px, var(--color-revision) 4.25px 5.5px, transparent 6px)
+        bottom / 12px 6px repeat-x,
+      radial-gradient(circle at 100% 50%, transparent 4.25px, var(--color-revision) 4.25px 5.5px, transparent 6px)
+        left / 6px 12px repeat-y,
+      radial-gradient(circle at 0 50%, transparent 4.25px, var(--color-revision) 4.25px 5.5px, transparent 6px)
+        right / 6px 12px repeat-y;
+  }
+}

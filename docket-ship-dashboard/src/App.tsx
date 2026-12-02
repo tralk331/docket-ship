@@ -11,7 +11,11 @@ export default function App() {
       {(props) => (
         <>
           <Title>{env.VITE_APP_NAME}</Title>
-          <Loading fallback={<main>Loading…</main>}>{props.children}</Loading>
+          <Loading
+            fallback={<p class="px-8 py-6 text-sm text-graphite-soft">Reading repositories…</p>}
+          >
+            {props.children}
+          </Loading>
         </>
       )}
     </Router>

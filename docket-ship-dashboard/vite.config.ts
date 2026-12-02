@@ -44,8 +44,6 @@ export default defineConfig({
   test: {
     globals: false,
     setupFiles: ['./vitest-setup.ts'],
-    // No tests yet; keep `vitest run` green until the first one lands.
-    passWithNoTests: true,
     // Two projects because they need different halves of the framework:
     // component tests run in a DOM against the browser build, server-runtime
     // tests (src/server/**) run in node against the real server build.
@@ -55,7 +53,8 @@ export default defineConfig({
         test: {
           name: 'client',
           environment: 'jsdom',
-          include: ['src/**/*.test.tsx'],
+          include: ['src/**/*.test.{ts,tsx}'],
+          exclude: ['src/server/**'],
         },
       },
       {
