@@ -44,8 +44,15 @@ one trailing `s` (`code-review`, `codereview`, `code-reviews`).
   `@assignee`, and `#label` for each label.
 - Open tickets sort by status (`doing` first), then priority (`urgent` to
   `low`), then id.
-- `new ticket` takes `--assignee`, `--priority` and `--labels a,b`.
-- `list tickets` filters with `--assignee`, `--priority` and `--label`.
+- `new ticket` takes `--assignee`, `--priority` and `--labels a,b`, and
+  refuses an assignee missing from `people` or a malformed label, writing
+  nothing.
+- `list tickets` shows the same fields as the index and filters with
+  `--assignee`, `--priority` and `--label`; `--priority normal` includes
+  tickets with no priority.
+- `init` writes a commented-out `people` line into a new `docket-ship.cfg`.
+- The code is `check_ticket_fields`, `ticket_fields` and `priority_rank` in
+  [docket_ship.py](../../cli/docket_ship.py).
 
 What `check` enforces is in the `checks` spec; the export and the plugin
 specs say how the fields reach other tools and agents.

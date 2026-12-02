@@ -1,4 +1,4 @@
-<!-- docket-ship-conventions v1 -->
+<!-- docket-ship-conventions v2 -->
 # Docs conventions (docket-ship)
 
 Project docs come in three kinds. Each kind holds one sort of information, and
@@ -86,11 +86,20 @@ summary: One line.
 specs: [orders]           # specs this implements or fixes
 decisions: [D-0014]       # optional
 blocked_by: []            # optional: ticket ids
+assignee: anna            # optional: one name from people in docket-ship.cfg
+priority: high            # optional: urgent | high | normal (default) | low
+labels: [export, ui]      # optional: lowercase letters, digits and hyphens
 ---
 ```
 
 The body says what "done" means. When closing a ticket, add one line under
 `## Outcome`.
+
+`assignee`, `priority` and `labels` are for teams; leave them out when working
+alone. An assignee must be listed in `people: [anna, ben]` in
+`docket-ship.cfg`: add a new person there before assigning them. Before adding
+a label, look at `## Labels` in `docs/INDEX.md` and reuse one that fits;
+`check` warns when a label is a variant of one in use.
 
 ## Writing style
 
@@ -115,8 +124,10 @@ docket-ship index                   regenerate docs/INDEX.md
 docket-ship export --json           every doc and check result as JSON, for other tools
 docket-ship new decision "Title" [--affects a,b] [--supersedes D-0003]
 docket-ship new ticket "Title" [--specs a,b] [--decisions D-0001]
+                    [--assignee anna] [--priority high] [--labels a,b]
 docket-ship new spec <slug> "Title"
 docket-ship list [specs|decisions|tickets] [--status s] [--open]
+                    [--assignee anna] [--priority high] [--label ui]
 docket-ship refs <ID>               every place an id is cited
 docket-ship supersede <OLD> <NEW>   mark OLD superseded and list the specs to update
 docket-ship init                    set up docs/ and this file in a project

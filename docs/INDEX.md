@@ -30,6 +30,7 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 
 ## Open tickets
 
+- [T-0015](work/T-0015-support-assignee-priority-and-labels-on-tickets.md) · doing · Support assignee, priority and labels on tickets · specs: ticket-fields, checks, export, distribution, plugin
 - [T-0003](work/T-0003-warn-when-an-accepted-decision-is-edited.md) · open · Warn when an accepted decision is edited · specs: checks
 - [T-0004](work/T-0004-install-docket-for-use-outside-claude-code.md) · open · Install docket-ship for use outside Claude Code · specs: distribution
 - [T-0005](work/T-0005-support-decisions-migrated-without-a-known-date.md) · open · Support decisions migrated without a known date · specs: checks
@@ -38,6 +39,5 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 - [T-0011](work/T-0011-build-the-read-only-team-dashboard.md) · open · Build the read-only team dashboard · specs: dashboard · blocked by: T-0010
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
-- [T-0015](work/T-0015-support-assignee-priority-and-labels-on-tickets.md) · open · Support assignee, priority and labels on tickets · specs: ticket-fields, checks, export, distribution, plugin
 
 6 closed (`docket-ship list tickets --status done`).

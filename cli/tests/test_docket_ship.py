@@ -21,7 +21,9 @@ def run(root, *argv):
     return code, out.getvalue()
 
 
-class ProjectTest(unittest.TestCase):
+class ProjectCase(unittest.TestCase):
+    """A fresh docket-ship project per test, and helpers to write docs into it."""
+
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         (self.root / "src").mkdir()
@@ -58,7 +60,13 @@ class ProjectTest(unittest.TestCase):
         run(self.root, "index")
         return run(self.root, "check")
 
-    # --- tests -------------------------------------------------------------
+    def export(self):
+        run(self.root, "index")
+        code, out = run(self.root, "export", "--json")
+        return code, json.loads(out)
+
+
+class ProjectTest(ProjectCase):
 
     def test_init_produces_a_clean_project(self):
         code, out = run(self.root, "check")
@@ -224,11 +232,6 @@ class ProjectTest(unittest.TestCase):
         self.assertIn("docs/spec/orders.md:9: Uses [D-0001].", out)
         self.assertIn("docs/work/T-0002-x.md:1: decisions: D-0001", out)
 
-    def export(self):
-        run(self.root, "index")
-        code, out = run(self.root, "export", "--json")
-        return code, json.loads(out)
-
     def test_export_clean_project(self):
         self.spec("Orders are governed by `governOrder`. [D-0001] See `D-0099`.")
         self.decision(1)
@@ -236,7 +239,7 @@ class ProjectTest(unittest.TestCase):
         code, data = self.export()
         self.assertEqual(code, 0)
         self.assertEqual(data["format"], ds.EXPORT_FORMAT)
-        self.assertEqual(data["conventions"], "v1")
+        self.assertEqual(data["conventions"], "v2")
         self.assertEqual(data["tool_version"], ds.VERSION)
         self.assertEqual(data["issues"], [])
         by_id = {d["id"]: d for d in data["docs"]}
@@ -266,6 +269,140 @@ class ProjectTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             with contextlib.redirect_stderr(io.StringIO()):
                 ds.main(["--root", str(self.root), "export"])
+
+
+class TicketFieldsTest(ProjectCase):
+    """Optional assignee, priority and labels (decision D-0014)."""
+
+    def setUp(self):
+        super().setUp()
+        self.spec("[D-0001]")
+        self.decision(1)
+
+    def people(self, value):
+        with (self.root / "docket-ship.cfg").open("a", encoding="utf-8") as cfg:
+            cfg.write("people: %s\n" % value)
+
+    def team_ticket(self, n, fields, status="open"):
+        self.write("work/T-%04d-t.md" % n,
+                   "---\nid: T-%04d\ntype: ticket\ntitle: Ticket %d\nstatus: %s\nsummary: S.\n"
+                   "specs: [orders]\n%s---\n" % (n, n, status, "".join(f + "\n" for f in fields)))
+
+    def index(self):
+        run(self.root, "index")
+        return (self.root / "docs/INDEX.md").read_text(encoding="utf-8")
+
+    def test_fields_are_optional_and_change_nothing_when_unused(self):
+        self.ticket(2)
+        self.ticket(1)
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 errors, 0 warnings", out)
+        index = self.index()
+        self.assertNotIn("## Labels", index)
+        self.assertIn("· open · Ticket 1 · specs: orders\n", index)
+        self.assertLess(index.index("T-0001-t.md"), index.index("T-0002-t.md"))
+
+    def test_valid_fields_pass(self):
+        self.people("[anna, ben-k]")
+        self.team_ticket(1, ["assignee: ben-k", "priority: urgent", "labels: [export, ui]"])
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 errors, 0 warnings", out)
+
+    def test_assignee_must_be_in_people(self):
+        self.team_ticket(1, ["assignee: anna"])
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("assignee 'anna' is not in people in docket-ship.cfg; add them there first",
+                      out)
+        self.people("[anna]")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+    def test_bad_values_are_errors(self):
+        self.people("[anna, Ben]")
+        self.team_ticket(1, ["assignee: [anna]", "priority: p1", "labels: [UI, ok]"])
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("people: 'Ben' must be lowercase", out)
+        self.assertIn("'assignee' takes one value, not a list", out)
+        self.assertIn("priority 'p1' is not one of urgent, high, normal, low", out)
+        self.assertIn("label 'UI' must be lowercase", out)
+        self.assertNotIn("unknown", out)
+
+    def test_near_duplicate_label_warns_on_open_tickets_only(self):
+        self.team_ticket(1, ["labels: [code-review]"])
+        self.team_ticket(2, ["labels: [code-review]"])
+        self.team_ticket(3, ["labels: [codereviews]"])
+        self.team_ticket(4, ["labels: [codereview]"], status="done")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)  # warnings only
+        self.assertIn("T-0003-t.md:1: warning: label 'codereviews' looks like 'code-review' "
+                      "(on 2 tickets); use that one", out)
+        self.assertNotIn("T-0004", out)
+        self.assertIn("1 warning", out)
+
+    def test_index_shows_fields_sorts_by_priority_and_lists_labels(self):
+        self.people("[anna]")
+        self.team_ticket(1, ["priority: low", "labels: [ui]"])
+        self.team_ticket(2, ["priority: urgent", "assignee: anna", "labels: [export, ui]"])
+        self.team_ticket(3, ["priority: normal"])
+        self.team_ticket(4, ["labels: [docs]"], status="done")
+        index = self.index()
+        self.assertIn("· open · Ticket 2 · urgent · @anna · #export #ui · specs: orders", index)
+        self.assertIn("· open · Ticket 3 · specs: orders", index)  # normal is not shown
+        order = [index.index("T-%04d-t.md" % n) for n in (2, 3, 1)]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("## Labels\n\nui (2) · export (1) · docs (0)\n", index)
+
+    def test_new_ticket_takes_fields(self):
+        self.people("[anna]")
+        code, out = run(self.root, "new", "ticket", "Page the queue", "--assignee", "anna",
+                        "--priority", "high", "--labels", "ui,export")
+        self.assertEqual(code, 0, out)
+        text = (self.root / "docs/work/T-0001-page-the-queue.md").read_text(encoding="utf-8")
+        self.assertIn("blocked_by: []\nassignee: anna\npriority: high\nlabels: [ui, export]\n---",
+                      text)
+        code, out = run(self.root, "check")
+        self.assertEqual(code, 0, out)
+
+    def test_new_ticket_refuses_an_unknown_assignee(self):
+        code, out = run(self.root, "new", "ticket", "Page the queue", "--assignee", "zoe")
+        self.assertEqual(code, 2)
+        self.assertIn("'zoe' is not in people in docket-ship.cfg", out)
+        self.assertEqual(list((self.root / "docs/work").glob("*.md")), [])
+        code, out = run(self.root, "new", "decision", "Use X", "--priority", "high")
+        self.assertEqual(code, 2)
+
+    def test_list_filters_by_field(self):
+        self.people("[anna]")
+        self.team_ticket(1, ["assignee: anna", "labels: [ui]"])
+        self.team_ticket(2, ["priority: high"])
+        self.team_ticket(3, [])
+        _, out = run(self.root, "list", "--assignee", "anna")
+        self.assertIn("T-0001", out)
+        self.assertIn("@anna  #ui  [orders]", out)
+        self.assertNotIn("T-0002", out)
+        _, out = run(self.root, "list", "tickets", "--priority", "normal")
+        self.assertEqual([l.split()[0] for l in out.splitlines()], ["T-0001", "T-0003"])
+        _, out = run(self.root, "list", "tickets", "--label", "ui")
+        self.assertEqual([l.split()[0] for l in out.splitlines()], ["T-0001"])
+
+    def test_export_has_people_and_fields_only_when_set(self):
+        self.people("[anna]")
+        self.team_ticket(1, ["assignee: anna", "priority: high", "labels: [ui]"])
+        self.ticket(2)
+        _, data = self.export()
+        self.assertEqual(data["people"], ["anna"])
+        by_id = {d["id"]: d for d in data["docs"]}
+        self.assertEqual(by_id["T-0001"]["assignee"], "anna")
+        self.assertEqual(by_id["T-0001"]["labels"], ["ui"])
+        self.assertNotIn("priority", by_id["T-0002"])
+
+    def test_export_people_defaults_to_empty(self):
+        _, data = self.export()
+        self.assertEqual(data["people"], [])
 
 
 class ParserTest(unittest.TestCase):

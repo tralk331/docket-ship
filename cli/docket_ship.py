@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 # The shape `export --json` prints. Bump only when a key is removed or changes
 # meaning; adding a key is not a new format (decision D-0011).
 EXPORT_FORMAT = 1
@@ -42,9 +42,13 @@ REQUIRED = {
 KNOWN = {
     "spec": set(REQUIRED["spec"]),
     "decision": set(REQUIRED["decision"]) | {"affects", "supersedes", "superseded_by", "tickets"},
-    "ticket": set(REQUIRED["ticket"]) | {"specs", "decisions", "blocked_by"},
+    "ticket": set(REQUIRED["ticket"]) | {"specs", "decisions", "blocked_by",
+                                         "assignee", "priority", "labels"},
 }
-LIST_KEYS = {"affects", "supersedes", "tickets", "specs", "decisions", "blocked_by"}
+LIST_KEYS = {"affects", "supersedes", "tickets", "specs", "decisions", "blocked_by", "labels"}
+# Optional ticket fields for teams (decision D-0014). A missing priority means normal.
+PRIORITIES = ("urgent", "high", "normal", "low")
+DEFAULT_PRIORITY = "normal"
 PREFIX = {"decision": "D", "ticket": "T"}
 
 ID_PATTERN = {
@@ -52,6 +56,8 @@ ID_PATTERN = {
     "decision": re.compile(r"^D-\d{4}$"),
     "ticket": re.compile(r"^T-\d{4}$"),
 }
+# Labels and people names: lowercase, like a spec id, so case variants can't split them.
+NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 CITE = re.compile(r"\b([DT]-\d{4})\b")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HEADER_LINE = re.compile(r"^([a-z_]+):(?:\s+(.*))?$")
@@ -71,6 +77,8 @@ DEFAULT_CONFIG = {
     # "used to" alone also matches "used to add emphasis", so only the past-tense form counts.
     "history_phrases": ["not yet", "not built", "previously", "used to be", "we decided",
                         "for now", "todo", "tbd", "later stage", "first draft"],
+    # Who can be assigned tickets; the only source of assignees (D-0014).
+    "people": [],
 }
 SKIP_DIRS = {"node_modules", ".git", ".next", "dist", "build", "out", "__pycache__",
              ".godot", ".import", "venv", ".venv", "target", "vendor", ".turbo", "coverage"}
@@ -229,6 +237,10 @@ class Project:
         return [t.id for t in self.of("ticket")
                 if t.status in OPEN_TICKET and spec_id in t.list("specs")]
 
+    @property
+    def people(self) -> List[str]:
+        return as_list(self.config["people"])
+
     def code_index(self) -> Tuple[Set[str], List[str]]:
         """Every identifier in the code roots, and every code file's path."""
         if self._code is None:
@@ -297,6 +309,7 @@ def check(project: Project) -> List[Issue]:
         check_header(project, doc, seen, add)
 
     check_relations(project, add)
+    check_ticket_fields(project, add)
     for doc in project.docs:
         if doc.meta:
             check_body(project, doc, add)
@@ -395,6 +408,60 @@ def check_relations(project: Project, add) -> None:
             if spec and spec.kind == "spec" and not any(
                     d.id in CITE.findall(line) for _, line in spec.body()):
                 add(spec, 1, "warning", "%s affects this spec but is not cited in it" % d.id)
+
+
+def label_key(label: str) -> str:
+    """Labels with the same key are near-duplicates: code-review, codereview, code-reviews."""
+    key = label.replace("-", "")
+    return key[:-1] if len(key) > 1 and key.endswith("s") else key
+
+
+def label_counts(project: Project, open_only: bool = False) -> Dict[str, int]:
+    """How many tickets carry each label."""
+    counts: Dict[str, int] = {}
+    for t in project.of("ticket"):
+        if open_only and t.status not in OPEN_TICKET:
+            continue
+        for label in set(t.list("labels")):
+            counts[label] = counts.get(label, 0) + 1
+    return counts
+
+
+def check_ticket_fields(project: Project, add) -> None:
+    """The optional assignee, priority and labels (decision D-0014)."""
+    people = project.people
+    for name in people:
+        if not NAME.match(name):
+            add(project.root / CONFIG, 1, "error", "people: '%s' must be lowercase letters, digits "
+                "and hyphens" % name)
+
+    # The most used label of each near-duplicate group is the one to keep.
+    usage = label_counts(project)
+    preferred: Dict[str, str] = {}
+    for label in sorted(usage, key=lambda l: (-usage[l], l)):
+        if NAME.match(label):
+            preferred.setdefault(label_key(label), label)
+
+    for t in project.of("ticket"):
+        for key in ("assignee", "priority"):
+            if isinstance(t.meta.get(key), list):
+                add(t, 1, "error", "'%s' takes one value, not a list" % key)
+        assignee = t.text("assignee")
+        if assignee and assignee not in people:
+            add(t, 1, "error", "assignee '%s' is not in people in %s; add them there first"
+                % (assignee, CONFIG))
+        priority = t.text("priority")
+        if priority and priority not in PRIORITIES:
+            add(t, 1, "error", "priority '%s' is not one of %s" % (priority, ", ".join(PRIORITIES)))
+        for label in t.list("labels"):
+            if not NAME.match(label):
+                add(t, 1, "error", "label '%s' must be lowercase letters, digits and hyphens" % label)
+                continue
+            # Closed tickets are history; only open ones are worth relabelling.
+            other = preferred[label_key(label)]
+            if other != label and t.status in OPEN_TICKET:
+                add(t, 1, "warning", "label '%s' looks like '%s' (on %d ticket%s); use that one"
+                    % (label, other, usage[other], "" if usage[other] == 1 else "s"))
 
 
 def check_body(project: Project, doc: Doc, add) -> None:
@@ -529,8 +596,8 @@ def render_index(project: Project) -> str:
     tickets = project.of("ticket")
     active = [t for t in tickets if t.status in OPEN_TICKET]
     out += ["## Open tickets", ""]
-    for t in sorted(active, key=lambda t: (t.status != "doing", t.id)):
-        extra = []
+    for t in sorted(active, key=lambda t: (t.status != "doing", priority_rank(t), t.id)):
+        extra = ticket_fields(t)
         if t.list("specs"):
             extra.append("specs: " + ", ".join(t.list("specs")))
         if t.list("blocked_by"):
@@ -543,7 +610,34 @@ def render_index(project: Project) -> str:
     if closed:
         out += ["", "%d closed (`docket-ship list tickets --status done`)." % closed]
     out.append("")
+
+    # Every label in use, so agents reuse one instead of inventing a variant (D-0014).
+    labels = label_counts(project)
+    if labels:
+        open_counts = label_counts(project, open_only=True)
+        ranked = sorted(labels, key=lambda l: (-open_counts.get(l, 0), l))
+        out += ["## Labels", "",
+                " · ".join("%s (%d)" % (l, open_counts.get(l, 0)) for l in ranked), ""]
     return "\n".join(out)
+
+
+def priority_rank(ticket: Doc) -> int:
+    """urgent first, low last; a missing or unknown priority sorts as normal."""
+    priority = ticket.text("priority") or DEFAULT_PRIORITY
+    return PRIORITIES.index(priority if priority in PRIORITIES else DEFAULT_PRIORITY)
+
+
+def ticket_fields(ticket: Doc) -> List[str]:
+    """A ticket's set fields as the index and `list` show them: high, @anna, #ui #export."""
+    shown = []
+    priority = ticket.text("priority")
+    if priority and priority != DEFAULT_PRIORITY:
+        shown.append(priority)
+    if ticket.text("assignee"):
+        shown.append("@" + ticket.text("assignee"))
+    if ticket.list("labels"):
+        shown.append(" ".join("#" + l for l in ticket.list("labels")))
+    return shown
 
 
 def write_index(project: Project) -> Path:
@@ -591,7 +685,7 @@ summary: {title}.
 specs: {specs}
 decisions: {decisions}
 blocked_by: []
----
+{fields}---
 
 ## Done when
 
@@ -630,8 +724,34 @@ def split_ids(value: Optional[str]) -> List[str]:
     return [v.strip() for v in (value or "").split(",") if v.strip()]
 
 
+def new_ticket_fields(project: Project, args) -> Tuple[str, Optional[str]]:
+    """The optional header lines for `new ticket`, or an error message."""
+    labels = split_ids(args.labels)
+    lines = []
+    if args.assignee:
+        if args.assignee not in project.people:
+            return "", ("'%s' is not in people in %s; add them there first"
+                        % (args.assignee, CONFIG))
+        lines.append("assignee: %s" % args.assignee)
+    if args.priority:
+        lines.append("priority: %s" % args.priority)
+    if labels:
+        bad = [l for l in labels if not NAME.match(l)]
+        if bad:
+            return "", "labels must be lowercase letters, digits and hyphens: %s" % ", ".join(bad)
+        lines.append("labels: %s" % format_list(labels))
+    return "".join(line + "\n" for line in lines), None
+
+
 def cmd_new(project: Project, args) -> int:
     kind = args.kind
+    fields = ""
+    if kind == "ticket":
+        fields, problem = new_ticket_fields(project, args)
+        if problem:
+            return fail(problem)
+    elif args.assignee or args.priority or args.labels:
+        return fail("--assignee, --priority and --labels are for tickets")
     folder = project.docs_dir / FOLDERS[kind]
     folder.mkdir(parents=True, exist_ok=True)
     if kind == "spec":
@@ -650,6 +770,7 @@ def cmd_new(project: Project, args) -> int:
         supersedes=format_list(split_ids(args.supersedes)),
         specs=format_list(split_ids(args.specs)),
         decisions=format_list(split_ids(args.decisions)),
+        fields=fields,
     ), encoding="utf-8")
     write_index(Project(project.root))
     print("created %s (%s); index updated" % (project.rel(path), doc_id))
@@ -658,16 +779,27 @@ def cmd_new(project: Project, args) -> int:
 
 def cmd_list(project: Project, args) -> int:
     kinds = {"specs": "spec", "decisions": "decision", "tickets": "ticket"}
-    wanted = [kinds[args.kind]] if args.kind else list(FOLDERS)
+    by_field = args.assignee or args.priority or args.label
+    # A ticket-field filter only makes sense for tickets.
+    wanted = ["ticket"] if by_field else [kinds[args.kind]] if args.kind else list(FOLDERS)
     for kind in wanted:
         for doc in project.of(kind):
             if args.status and doc.status != args.status:
                 continue
             if args.open and doc.status in ("retired", "rejected", "superseded", "done", "dropped"):
                 continue
+            if args.assignee and doc.text("assignee") != args.assignee:
+                continue
+            if args.priority and (doc.text("priority") or DEFAULT_PRIORITY) != args.priority:
+                continue
+            if args.label and args.label not in doc.list("labels"):
+                continue
             extra = ""
-            if kind == "ticket" and doc.list("specs"):
-                extra = "  [%s]" % ", ".join(doc.list("specs"))
+            if kind == "ticket":
+                shown = ticket_fields(doc)
+                extra = "".join("  " + s for s in shown)
+                if doc.list("specs"):
+                    extra += "  [%s]" % ", ".join(doc.list("specs"))
             if kind == "decision" and doc.list("affects"):
                 extra = "  [%s]" % ", ".join(doc.list("affects"))
             print("%-12s %-10s %s%s" % (doc.id, doc.status, doc.text("title"), extra))
@@ -742,7 +874,9 @@ def cmd_init(root: Path, args) -> int:
             "# docket-ship configuration - see docs/CONVENTIONS.md\n"
             "docs: docs\n"
             "code: %s              # folders to look in for named paths and symbols\n"
-            "symbols: true\n" % format_list(code), encoding="utf-8")
+            "symbols: true\n"
+            "# people: [anna, ben]    # who can be assigned tickets; leave out if you work alone\n"
+            % format_list(code), encoding="utf-8")
         print("created %s" % CONFIG)
     project = Project(root)
     for folder in FOLDERS.values():
@@ -806,6 +940,7 @@ def export(project: Project) -> dict:
         "docs": docs,
         "issues": [{"path": project.rel(i.path), "line": i.line, "level": i.level,
                     "message": i.message} for i in check(project)],
+        "people": project.people,
     }
 
 
@@ -839,11 +974,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--supersedes")
     p.add_argument("--specs")
     p.add_argument("--decisions")
+    p.add_argument("--assignee", help="ticket: one name from people in docket-ship.cfg")
+    p.add_argument("--priority", choices=PRIORITIES, help="ticket: default normal")
+    p.add_argument("--labels", help="ticket: comma-separated")
 
     p = sub.add_parser("list", help="one line per doc")
     p.add_argument("kind", nargs="?", choices=["specs", "decisions", "tickets"])
     p.add_argument("--status")
     p.add_argument("--open", action="store_true", help="leave out closed and retired docs")
+    p.add_argument("--assignee", help="tickets assigned to this name")
+    p.add_argument("--priority", choices=PRIORITIES, help="tickets with this priority")
+    p.add_argument("--label", help="tickets with this label")
 
     p = sub.add_parser("refs", help="every place an id is referenced")
     p.add_argument("id")

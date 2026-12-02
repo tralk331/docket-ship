@@ -2,7 +2,7 @@
 id: T-0015
 type: ticket
 title: Support assignee, priority and labels on tickets
-status: open
+status: doing
 summary: Implement the optional ticket fields in the script, conventions and ticket skill, as the ticket-fields spec describes.
 specs: [ticket-fields, checks, export, distribution, plugin]
 decisions: [D-0014]
