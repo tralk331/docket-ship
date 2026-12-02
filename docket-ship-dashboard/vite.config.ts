@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { fileRoutes } from 'filesystem-routing/vite';
 import { defineConfig } from 'vitest/config';
 import solid from '@solidjs/vite-plugin';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   // Turnkey streaming SSR: no index.html and no entry files — the plugin
@@ -19,7 +20,7 @@ export default defineConfig({
         // (Set the top-level `env: false` option to opt out.)
       },
       // Set to false for a static shell + API server: pages render on the
-      // client while server functions, sessions, and API routes keep working.
+      // client while server functions and API routes keep working.
       ssr: true,
       // Dev-only: capture control at /__solid/diagnostics (see AGENTS.md).
       diagnostics: true,
@@ -33,6 +34,9 @@ export default defineConfig({
     // `httpMethods` also scans route modules for GET/POST/... exports (API
     // routes); handler modules never enter the client bundle.
     fileRoutes({ httpMethods: true, types: true }),
+    // Tailwind v4: scans src/ for class names; the entry is the
+    // `@import 'tailwindcss'` at the top of src/App.css.
+    tailwindcss(),
   ],
   server: {
     port: 3000,
@@ -40,9 +44,11 @@ export default defineConfig({
   test: {
     globals: false,
     setupFiles: ['./vitest-setup.ts'],
+    // No tests yet; keep `vitest run` green until the first one lands.
+    passWithNoTests: true,
     // Two projects because they need different halves of the framework:
     // component tests run in a DOM against the browser build, server-runtime
-    // tests (the session suite) run in node against the real server build.
+    // tests (src/server/**) run in node against the real server build.
     projects: [
       {
         extends: true,

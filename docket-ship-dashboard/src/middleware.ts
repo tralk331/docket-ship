@@ -6,14 +6,13 @@
 // event before `next()` too, since the page render runs inside it. The chain
 // fronts every request the server dispatches — page renders, server function
 // calls, and API routes alike — and runs inside the request-event scope, so
-// getRequestEvent() and the session helpers work here exactly as in
-// application code.
+// getRequestEvent() works here exactly as in application code.
 import type { StartMiddleware } from '@solidjs/vite-plugin';
 import { createAPIHandler } from 'filesystem-routing/api';
 import routes from 'virtual:file-routes';
 
 // createAPIHandler serves the GET/POST/... exports of route modules
-// (see src/routes/api) and passes everything else down the chain. It takes
+// (API routes, e.g. src/routes/api/*.ts) and passes everything else down the chain. It takes
 // the request event directly and hands that same event to the handler, with
 // the matched params written onto it.
 export default [createAPIHandler(routes)] satisfies StartMiddleware[];
