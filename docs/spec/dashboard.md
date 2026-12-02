@@ -28,7 +28,7 @@ across all of the team's projects.
 | View | Shows |
 | ---- | ----- |
 | Projects | One row per repo: open and doing ticket counts, check errors and warnings, last pull time |
-| Tickets | Every open ticket across projects, filterable by project, status and spec, with `blocked_by` chains |
+| Tickets | Every open ticket across projects, filterable by project, status, spec, assignee, priority and label, sorted by priority, with `blocked_by` chains [D-0014] |
 | Decisions | Recent decisions across projects, newest first, with what they supersede |
 | Project | One repo's index: specs with their open tickets, decisions, tickets |
 

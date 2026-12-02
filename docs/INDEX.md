@@ -4,11 +4,12 @@
 
 ## Specs
 
-- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0003, T-0005, T-0006, T-0013
+- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0003, T-0005, T-0006, T-0015
 - [dashboard](spec/dashboard.md) · draft · The team dashboard — A self-hosted, read-only web view of every project's specs, decisions and tickets, built from the CLI's JSON export of each repo. · open: T-0011, T-0012
-- [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the single Python file, CONVENTIONS.md and the plugin; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0004
-- [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
-- [plugin](spec/plugin.md) · active · The Claude Code plugin — Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that checks docs after every edit.
+- [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the single Python file, CONVENTIONS.md and the plugin; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0004, T-0015
+- [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools. · open: T-0015
+- [plugin](spec/plugin.md) · active · The Claude Code plugin — Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that checks docs after every edit. · open: T-0015
+- [ticket-fields](spec/ticket-fields.md) · draft · Ticket fields for teams — Optional assignee, priority and labels on tickets; assignees come from the people list in docket-ship.cfg, labels are free and listed in the index. · open: T-0015
 
 ## Decisions
 
@@ -23,6 +24,7 @@
 - [D-0011](decisions/D-0011-the-cli-s-json-export-is-the-only-interface-to.md) · accepted · 2026-11-19 — The CLI's JSON export is the only interface to other tools · affects: export, dashboard
 - [D-0012](decisions/D-0012-move-to-a-monorepo-when-dashboard-work-starts.md) · accepted · 2026-11-19 — Move to a monorepo when dashboard work starts · affects: plugin, distribution
 - [D-0013](decisions/D-0013-ship-the-dashboard-self-hosted-first-and-a-paid.md) · accepted · 2026-11-19 — Ship the dashboard self-hosted first and a paid hosted version later · affects: dashboard
+- [D-0014](decisions/D-0014-tickets-get-optional-assignee-priority-and-labels.md) · accepted · 2026-12-02 — Tickets get optional assignee, priority and labels · affects: ticket-fields, checks, export, distribution, plugin, dashboard
 
 Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
 
@@ -35,7 +37,7 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 - [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0011](work/T-0011-build-the-read-only-team-dashboard.md) · open · Build the read-only team dashboard · specs: dashboard · blocked by: T-0010
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
-- [T-0013](work/T-0013-decide-which-ticket-fields-teams-need.md) · open · Decide which ticket fields teams need · specs: checks
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
+- [T-0015](work/T-0015-support-assignee-priority-and-labels-on-tickets.md) · open · Support assignee, priority and labels on tickets · specs: ticket-fields, checks, export, distribution, plugin
 
-5 closed (`docket-ship list tickets --status done`).
+6 closed (`docket-ship list tickets --status done`).

@@ -36,6 +36,18 @@ any error, or on any warning with `--strict`. Implemented in `check` in
 | A cited id (outside backticks) doesn't exist; a relative markdown link doesn't resolve | error |
 | An open ticket implements a retired spec | warning |
 
+## Ticket fields [D-0014]
+
+The optional `assignee`, `priority` and `labels` keys are described in the
+`ticket-fields` spec.
+
+| Rule | Level |
+| ---- | ----- |
+| `assignee` is not in `people` in `docket-ship.cfg`; the message names the key to add it to | error |
+| `priority` is not `urgent`, `high`, `normal` or `low` | error |
+| A label or a `people` name is not lowercase letters, digits and hyphens | error |
+| A label is a near-duplicate of another label in use; the message names the other label and its count | warning |
+
 ## Spec prose [D-0004]
 
 These run on specs only, skip fenced code, and skip lines marked

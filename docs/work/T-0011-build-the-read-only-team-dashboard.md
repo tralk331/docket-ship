@@ -5,7 +5,7 @@ title: Build the read-only team dashboard
 status: open
 summary: A web app in dashboard/ that pulls a list of repos, runs the export on each and shows the views in the dashboard spec.
 specs: [dashboard]
-decisions: [D-0009, D-0010, D-0011]
+decisions: [D-0009, D-0010, D-0011, D-0014]
 blocked_by: [T-0010]
 ---
 

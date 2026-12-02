@@ -30,7 +30,7 @@ which stays their only home. `docket-ship init` sets up:
 
 | Path | What |
 | ---- | ---- |
-| `docket-ship.cfg` | `docs` folder, `code` roots, `extensions`, `symbols`, `history_phrases` (same header syntax) |
+| `docket-ship.cfg` | `docs` folder, `code` roots, `extensions`, `symbols`, `history_phrases`, and `people` who can be assigned tickets [D-0014] (same header syntax) |
 | `docs/CONVENTIONS.md` | Copy of the rules, refreshed by `docket-ship init --update` |
 | `docs/INDEX.md` | Generated |
 | `docs/spec/`, `docs/decisions/`, `docs/work/` | The three kinds of doc |
