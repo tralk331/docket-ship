@@ -2,7 +2,7 @@
 id: T-0015
 type: ticket
 title: Support assignee, priority and labels on tickets
-status: doing
+status: done
 summary: Implement the optional ticket fields in the script, conventions and ticket skill, as the ticket-fields spec describes.
 specs: [ticket-fields, checks, export, distribution, plugin]
 decisions: [D-0014]
@@ -23,3 +23,7 @@ blocked_by: []
   assigning, and reuses labels from the index.
 - Tests cover each new rule, and a project that uses none of the fields gets
   an unchanged index and check output.
+
+## Outcome
+
+Shipped in 2bcaa63 as plugin 0.3.0 (script 0.2.0, conventions v2); checked live in a headless session: the ticket skill asked before adding an unknown name to people, reused a label from the index and flagged a near-duplicate.
