@@ -29,13 +29,13 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 ## Open tickets
 
 - [T-0001](work/T-0001-claude-code-plugin-with-docs-skills.md) · doing · Claude Code plugin with docs skills · specs: distribution · blocked by: T-0002
+- [T-0010](work/T-0010-move-the-repo-to-the-monorepo-layout.md) · doing · Move the repo to the monorepo layout · specs: plugin, distribution · blocked by: T-0009
 - [T-0003](work/T-0003-warn-when-an-accepted-decision-is-edited.md) · open · Warn when an accepted decision is edited · specs: checks
 - [T-0004](work/T-0004-install-docket-for-use-outside-claude-code.md) · open · Install docket-ship for use outside Claude Code · specs: distribution
 - [T-0005](work/T-0005-support-decisions-migrated-without-a-known-date.md) · open · Support decisions migrated without a known date · specs: checks
 - [T-0006](work/T-0006-check-references-from-code-into-docs.md) · open · Check references from code into docs · specs: checks
 - [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0008](work/T-0008-test-the-plugin-live-in-a-claude-code-session.md) · open · Test the plugin live in a Claude Code session · specs: plugin
-- [T-0010](work/T-0010-move-the-repo-to-the-monorepo-layout.md) · open · Move the repo to the monorepo layout · specs: plugin, distribution · blocked by: T-0009
 - [T-0011](work/T-0011-build-the-read-only-team-dashboard.md) · open · Build the read-only team dashboard · specs: dashboard · blocked by: T-0010
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0013](work/T-0013-decide-which-ticket-fields-teams-need.md) · open · Decide which ticket fields teams need · specs: checks

@@ -14,7 +14,7 @@ summary: docket-ship export --json prints every doc's header, links and the chec
 when the check finds errors (they are part of the output). `--json` is
 required, so a later format never changes what plain `export` means. The
 command is `cmd_export`, and the object is built by `export` in
-[docket_ship.py](../../docket_ship.py). Other tools,
+[docket_ship.py](../../cli/docket_ship.py). Other tools,
 including the dashboard, read this and never parse doc files themselves.
 
 ## Shape

@@ -10,7 +10,7 @@ summary: Every rule docket-ship check enforces, with its level; errors fail the 
 
 Output is one `path:line: level: message` per issue. The exit code is 1 on
 any error, or on any warning with `--strict`. Implemented in `check` in
-[docket_ship.py](../../docket_ship.py).
+[docket_ship.py](../../cli/docket_ship.py).
 
 ## Headers and ids
 

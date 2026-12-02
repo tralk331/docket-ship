@@ -2,7 +2,7 @@
 id: T-0010
 type: ticket
 title: Move the repo to the monorepo layout
-status: open
+status: doing
 summary: Move the script, conventions, tests and plugin under cli/ and point the marketplace at ./cli, as the first step of dashboard work.
 specs: [plugin, distribution]
 decisions: [D-0012]
