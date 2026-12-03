@@ -34,11 +34,12 @@ blocked_by: [T-0018]
 
 - Built: the release workflow, the launchers, the hook's download and
   verification (tested in `cli/hooks/register.test.ts`), the skills, the
-  README and the removal of the Python tool. Nothing is released yet.
-- Left: push `v0.4.0` and check the release, the committed checksums and
-  `cargo install`; then try the plugin on a fresh machine per OS, offline,
-  and with a tampered download. crates.io needs the `CARGO_REGISTRY_TOKEN`
-  secret.
+  README and the removal of the Python tool.
+- Released: `v0.4.0` has the five binaries and `checksums.sha256`, the
+  checksums are committed to `main`, and both crates are on crates.io. The
+  Windows asset matches its checksum and reports `docket-ship 0.4.0`.
+- Left: try the plugin on a fresh machine per OS, offline, and with a
+  tampered download.
 - The hook runs the binary directly instead of through a launcher, so a file
   path never passes through `cmd`'s quoting; it chooses the binary by the
   launchers' rule.
