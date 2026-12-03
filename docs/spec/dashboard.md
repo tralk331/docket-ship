@@ -42,7 +42,7 @@ across all of the team's projects.
 | Project | One repo's index: specs with their open tickets, decisions, tickets |
 
 Its design tokens, fonts, base styles and generic parts (title blocks, labels,
-frames, page heads, the wordmark) come from `@docket-ship/ui` in
+frames, page heads, the masthead bar and its tabs) come from `@docket-ship/ui` in
 `packages/ui`, which the public site shares [D-0024].
 
 ## Running it [D-0013]

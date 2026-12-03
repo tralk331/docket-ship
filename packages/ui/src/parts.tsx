@@ -112,6 +112,40 @@ export function Wordmark(props: { href: string }) {
   );
 }
 
+/** The masthead: the wordmark linking home, then the app's tabs and anything after them. */
+export function MastheadBar(props: { home: string; children: JSX.Element }) {
+  return (
+    <header class="flex flex-wrap items-center gap-x-8 gap-y-2 border-b-2 border-graphite bg-sheet px-5 py-3 md:px-8">
+      <Wordmark href={props.home} />
+      {props.children}
+    </header>
+  );
+}
+
+/** The masthead's row of tabs; it scrolls sideways on a phone. */
+export function Tabs(props: { label: string; children: JSX.Element }) {
+  return (
+    <nav aria-label={props.label} class="-mx-1 overflow-x-auto">
+      <ul class="flex gap-1 px-1">{props.children}</ul>
+    </nav>
+  );
+}
+
+/** One masthead tab, filled register blue when it is the current page. */
+export function Tab(props: { href: string; current?: boolean; children: JSX.Element }) {
+  return (
+    <li>
+      <a
+        href={props.href}
+        aria-current={props.current ? 'page' : undefined}
+        class="block whitespace-nowrap rounded-[3px] px-3 py-1.5 text-sm text-graphite no-underline transition-colors duration-150 hover:bg-titleblock aria-[current=page]:bg-register aria-[current=page]:hover:bg-register aria-[current=page]:font-semibold aria-[current=page]:text-white"
+      >
+        {props.children}
+      </a>
+    </li>
+  );
+}
+
 /** The classes of the one filled button, for links and buttons alike. */
 export const BUTTON =
   'inline-block rounded-[3px] bg-register px-4 py-2 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-graphite';

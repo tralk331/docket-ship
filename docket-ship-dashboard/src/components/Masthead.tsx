@@ -1,5 +1,5 @@
 import { createMemo, For, Show } from 'solid-js';
-import { Wordmark } from '@docket-ship/ui';
+import { MastheadBar, Tab, Tabs } from '@docket-ship/ui';
 
 import { decisionsHref, projectsHref, ticketsHref } from '../lib/links';
 import type { Access } from '../lib/overview-types';
@@ -21,32 +21,23 @@ export default function Masthead(props: { current?: string; meta?: string }) {
   const access = createMemo(() => getAccess());
 
   return (
-    <header class="flex flex-wrap items-center gap-x-8 gap-y-2 border-b-2 border-graphite bg-sheet px-5 py-3 md:px-8">
-      <Wordmark href={paths()} />
-      <nav aria-label="Views" class="-mx-1 overflow-x-auto">
-        <ul class="flex gap-1 px-1">
-          <For each={VIEWS}>
-            {(view) => (
-              <li>
-                <a
-                  href={view.href()}
-                  aria-current={props.current === view.label ? 'page' : undefined}
-                  class="block whitespace-nowrap rounded-[3px] px-3 py-1.5 text-sm text-graphite no-underline transition-colors duration-150 hover:bg-titleblock aria-[current=page]:bg-register aria-[current=page]:hover:bg-register aria-[current=page]:font-semibold aria-[current=page]:text-white"
-                >
-                  {view.label}
-                </a>
-              </li>
-            )}
-          </For>
-        </ul>
-      </nav>
+    <MastheadBar home={paths()}>
+      <Tabs label="Views">
+        <For each={VIEWS}>
+          {(view) => (
+            <Tab href={view.href()} current={props.current === view.label}>
+              {view.label}
+            </Tab>
+          )}
+        </For>
+      </Tabs>
       <div class="ml-auto flex items-center gap-x-5">
         <Show when={props.meta}>
           <p class="hidden text-xs text-graphite-soft lg:block">{props.meta}</p>
         </Show>
         <Show when={onGitHub(access())}>{(github) => <Account access={github()} current={props.current} />}</Show>
       </div>
-    </header>
+    </MastheadBar>
   );
 }
 

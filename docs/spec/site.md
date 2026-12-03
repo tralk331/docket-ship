@@ -11,8 +11,12 @@ summary: A home page that presents docket-ship to teams, docs with a getting sta
 The site presents the doc model, the Claude Code plugin and the self-hosted
 dashboard to small teams [D-0009] [D-0013]. It is a Solid 2 app in `site/`,
 a workspace of the repo's npm workspace, and takes its tokens, fonts and
-generic parts from `@docket-ship/ui` [D-0024]. Its pages hold no
-per-visitor data.
+generic parts, the masthead included, from `@docket-ship/ui` [D-0024].
+
+Its pages hold no per-visitor data, so they are rendered once, at build
+time: the build renders every page through Solid's server renderer into
+static HTML that search engines read without running scripts, and each page
+hydrates in the browser. Serving the site needs no server.
 
 ## Routes
 
