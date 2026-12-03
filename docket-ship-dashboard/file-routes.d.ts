@@ -41,6 +41,38 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
+      path: "/auth/callback";
+      page: false;
+      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/auth/callback"), Extract<"GET", keyof typeof import("./src/routes/auth/callback")>>>;
+      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/auth/callback"), Extract<"GET", keyof typeof import("./src/routes/auth/callback")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/auth/login";
+      page: false;
+      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/auth/login"), Extract<"GET", keyof typeof import("./src/routes/auth/login")>>>;
+      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/auth/login"), Extract<"GET", keyof typeof import("./src/routes/auth/login")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/auth/logout";
+      page: false;
+      $POST: FileRouteLazyRef<Pick<typeof import("./src/routes/auth/logout"), Extract<"POST", keyof typeof import("./src/routes/auth/logout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/auth/repos";
+      page: false;
+      $POST: FileRouteLazyRef<Pick<typeof import("./src/routes/auth/repos"), Extract<"POST", keyof typeof import("./src/routes/auth/repos")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/connect";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/connect"), Extract<"default", keyof typeof import("./src/routes/connect")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/connect"), Extract<"route", keyof typeof import("./src/routes/connect")>>>;
+    },
+    {
       path: "/decisions";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/decisions"), Extract<"default", keyof typeof import("./src/routes/decisions")>>>;
@@ -95,6 +127,14 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/connect";
+      id: "/connect";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/connect"), Extract<"default", keyof typeof import("./src/routes/connect")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/connect"), Extract<"route", keyof typeof import("./src/routes/connect")>>>;
       children?: undefined;
     },
     {

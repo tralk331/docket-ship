@@ -39,6 +39,7 @@ const overview = (...sheets: Sheet[]): Overview => ({
   intervalMinutes: 10,
   sheets,
   configError: null,
+  access: { source: 'config' },
 });
 
 describe('computeChanges', () => {

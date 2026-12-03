@@ -2,7 +2,7 @@
 id: T-0016
 type: ticket
 title: Let demo visitors connect repos through the GitHub App
-status: open
+status: doing
 summary: Register the GitHub App and add sign-in, repo picking and per-visitor repo reading to the dashboard for the demo site.
 specs: [dashboard]
 decisions: [D-0015]

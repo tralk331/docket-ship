@@ -1,0 +1,11 @@
+[package]
+name = "docket-ship-core"
+description = "The docket-ship core: header parser, checks, index and export, over a file interface."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+regex.workspace = true
+serde_json.workspace = true

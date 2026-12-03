@@ -51,8 +51,9 @@ one trailing `s` (`code-review`, `codereview`, `code-reviews`).
   `--assignee`, `--priority` and `--label`; `--priority normal` includes
   tickets with no priority.
 - `init` writes a commented-out `people` line into a new `docket-ship.cfg`.
-- The code is `check_ticket_fields`, `ticket_fields` and `priority_rank` in
-  [docket_ship.py](../../cli/docket_ship.py).
+- The code is `check_ticket_fields` in
+  [check.rs](../../cli/crates/core/src/check.rs), and `ticket_fields` and
+  `priority_rank` in [index.rs](../../cli/crates/core/src/index.rs).
 
 What `check` enforces is in the `checks` spec; the export and the plugin
 specs say how the fields reach other tools and agents.

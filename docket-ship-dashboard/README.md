@@ -51,6 +51,37 @@ The revision clouds mark what changed since this browser's last visit
 (kept in local storage; the dashboard has no accounts). On a first visit
 they mark decisions dated in the last 7 days.
 
+## The demo site: visitors bring their own repos
+
+With `DASHBOARD_SOURCE=github` (D-0015) the dashboard ignores the config
+file. Each visitor signs in with the GitHub App, picks up to 20 repos on
+`/connect`, and sees those. There are no accounts and nothing is stored per
+visitor on the server:
+
+- The access token, refresh token and picked repos live in the `ds_session`
+  cookie: `HttpOnly`, `SameSite=Lax`, `Secure` (except on plain-http
+  localhost), and sealed with AES-256-GCM under `SESSION_SECRET`.
+  `src/middleware.ts` refreshes the token when it is about to expire.
+- On each read the server asks GitHub for the branch's commit with the
+  visitor's token (`src/server/github-repos.ts`). That proves access; then
+  the export cached for that commit is served, or the repo's tarball at that
+  commit is unpacked into a temporary folder (`src/server/tar.ts` writes only
+  regular files, never outside it), exported and deleted.
+- Signing out revokes the token at GitHub and clears the cookie.
+
+| Route | Does |
+| ----- | ---- |
+| `/auth/login` | Starts the sign-in (state and PKCE in a 10-minute `ds_oauth` cookie) |
+| `/auth/callback` | Swaps GitHub's code for tokens; the app's callback URL |
+| `/connect` | Lists the repos the app's installations can read, to pick from |
+| `POST /auth/repos` | Saves the picked repos into the cookie |
+| `POST /auth/logout` | Revokes the token and clears the cookie |
+
+The app needs read-only **Contents** (and the default **Metadata**), the
+callback URL `{origin}/auth/callback` (add `http://localhost:3000/auth/callback`
+for development), expiring user tokens, and no webhook. Set the variables in
+`.env.example`'s demo block.
+
 ## Views
 
 | Route | Shows |
@@ -61,6 +92,7 @@ they mark decisions dated in the last 7 days.
 | `/projects` | One row per repo: counts, check, last read, latest decision |
 | `/projects/:name` | One repo: specs with their open tickets, decisions, tickets |
 | `/projects/:name/:id` | One spec, decision or ticket, with its links both ways |
+| `/connect` | Demo site only: pick the repos to show |
 
 ## Scripts
 
@@ -81,8 +113,8 @@ they mark decisions dated in the last 7 days.
 | `src/router.ts` | The router instance, built from `src/routes` |
 | `src/routes/` | Pages, one per view above, and `[...404].tsx` the catch-all; `GET`/`POST` exports make API routes |
 | `src/components/` | The register's shared parts (`parts.tsx`), the overview's sheet, ticket rows, filters, masthead and revision delta |
-| `src/server/` | Server-only: reading repos through the export (`register.ts`), turning an export into a sheet (`sheet.ts`) and into docs (`docs.ts`) |
+| `src/server/` | Server-only: reading repos (`register.ts`) through the export (`export-cli.ts`), turning an export into a sheet (`sheet.ts`) and into docs (`docs.ts`); the demo's GitHub App sign-in (`github-app.ts`), repo reads (`github-repos.ts`) and tarball unpacking (`tar.ts`) |
 | `src/lib/` | The server functions (`register.ts`), view-model types, derivations shared by the views (`model.ts`), hrefs (`links.ts`) and the since-last-visit diff (`changes.ts`, `use-changes.ts`) |
-| `src/middleware.ts` | Server middleware chain; dispatches API routes |
+| `src/middleware.ts` | Server middleware chain: the demo's session, then API routes |
 | `src/server-config.ts` | Registers the router as the single-flight collector for server functions |
 | `env.ts` | Typed, validated environment variables |

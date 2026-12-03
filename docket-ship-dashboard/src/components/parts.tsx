@@ -4,7 +4,7 @@ import { For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 import { docHref } from '../lib/links';
-import type { Issue, Priority } from '../lib/overview-types';
+import type { Access, Issue, Priority } from '../lib/overview-types';
 import Delta from './Delta';
 
 export function plural(n: number, word: string, many = `${word}s`) {
@@ -264,18 +264,70 @@ export function ChangeLine(props: { n: number; text: string; first?: boolean }) 
   );
 }
 
-/** Shown when the config is missing or lists nothing, on pages other than the overview. */
-export function NoRepos(props: { message: string }) {
+/**
+ * Shown when there is nothing to read, on pages other than the overview:
+ * the config is missing or lists nothing, or a demo visitor has not signed
+ * in or picked repos.
+ */
+export function NoRepos(props: { message: string; access: Access }) {
+  return (
+    <Show
+      when={props.access.source === 'github' ? props.access : null}
+      fallback={
+        <section class="max-w-2xl border-[1.5px] border-graphite bg-sheet p-5">
+          <h2 class="text-lg font-bold">No repositories to show</h2>
+          <p class="mt-2 text-sm">
+            {props.message} The{' '}
+            <a href="/" class="text-register underline">
+              overview
+            </a>{' '}
+            explains how to set up the config file.
+          </p>
+        </section>
+      }
+    >
+      {(access) => <GitHubNote login={access().login} />}
+    </Show>
+  );
+}
+
+const BUTTON =
+  'inline-block rounded-[3px] bg-register px-4 py-2 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-graphite';
+
+/** The demo site's first step: sign in with GitHub, then pick repos (D-0015). */
+export function GitHubNote(props: { login: string | null }) {
   return (
     <section class="max-w-2xl border-[1.5px] border-graphite bg-sheet p-5">
-      <h2 class="text-lg font-bold">No repositories to show</h2>
-      <p class="mt-2 text-sm">
-        {props.message} The{' '}
-        <a href="/" class="text-register underline">
-          overview
-        </a>{' '}
-        explains how to set up the config file.
-      </p>
+      <Show
+        when={props.login}
+        fallback={
+          <>
+            <h2 class="text-lg font-bold">Show your own repositories</h2>
+            <p class="mt-2 text-sm">
+              Sign in with GitHub, then pick the repositories to show. Each needs a{' '}
+              <span class="font-mono text-xs">docket-ship.cfg</span> at its root. The dashboard reads them with
+              read-only access, keeps your sign-in in this browser only, and never writes to a repository.
+            </p>
+            <p class="mt-4">
+              {/* rel="external": a server route, not a page the router renders. */}
+              <a href="/auth/login" rel="external" class={BUTTON}>
+                Sign in with GitHub
+              </a>
+            </p>
+          </>
+        }
+      >
+        <h2 class="text-lg font-bold">No repositories picked</h2>
+        <p class="mt-2 text-sm">
+          Pick the repositories to show. Each needs a <span class="font-mono text-xs">docket-ship.cfg</span> at its
+          root.
+        </p>
+        <p class="mt-4">
+          <a href="/connect" class={BUTTON}>
+            Pick repositories
+          </a>
+        </p>
+      </Show>
     </section>
   );
 }
@@ -284,3 +336,6 @@ export function NoRepos(props: { message: string }) {
 export function readMeta(repos: number, minutes: number) {
   return `Read-only · ${plural(repos, 'repository', 'repositories')} · read every ${minutes} min`;
 }
+
+/** The signed-in GitHub user on the demo site, else null. */
+export const loginOf = (access: Access) => (access.source === 'github' ? access.login : null);

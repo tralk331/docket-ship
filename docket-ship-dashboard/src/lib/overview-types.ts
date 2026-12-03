@@ -57,12 +57,27 @@ export interface Sheet {
   recent: string[];
 }
 
+/**
+ * Where the repos come from. `config`: the server's config file. `github`:
+ * the demo site, where each visitor signs in and picks repos (D-0015).
+ */
+export type Access =
+  | { source: 'config' }
+  | {
+      source: 'github';
+      /** The signed-in GitHub user, or null when signed out. */
+      login: string | null;
+      /** Where to install the app on more repos. */
+      installUrl: string;
+    };
+
 export interface Overview {
   dateLabel: string;
   intervalMinutes: number;
   sheets: Sheet[];
   /** Set when the dashboard config is missing or invalid. */
   configError: { path: string; message: string } | null;
+  access: Access;
 }
 
 // ── The register: every repo's docs, for the Tickets, Decisions and Project
@@ -121,4 +136,25 @@ export interface Register {
   intervalMinutes: number;
   repos: Repo[];
   configError: { path: string; message: string } | null;
+  access: Access;
+}
+
+// ── The repo picker (/connect), demo site only (D-0015).
+
+export interface PickableRepo {
+  /** `owner/repo`, the form value. */
+  fullName: string;
+  repo: string;
+  branch: string;
+  private: boolean;
+  chosen: boolean;
+}
+
+export interface Connect {
+  access: Access;
+  /** One group per account the app is installed on. */
+  installations: { account: string; repos: PickableRepo[] }[];
+  maxRepos: number;
+  /** Set when GitHub did not list the repos. */
+  error: string | null;
 }

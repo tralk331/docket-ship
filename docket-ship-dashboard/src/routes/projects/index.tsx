@@ -35,12 +35,15 @@ export default function Projects() {
       <Masthead current="Projects" meta={meta()} />
       <main class="px-5 pb-12 pt-6 md:px-8">
         <PageHead title="Projects" meta={meta()}>
-          <span>{plural(register().repos.length, 'repository', 'repositories')} in the dashboard config</span>
+          <span>
+            {plural(register().repos.length, 'repository', 'repositories')}{' '}
+            {register().access.source === 'github' ? 'picked' : 'in the dashboard config'}
+          </span>
         </PageHead>
 
         <Show
           when={register().repos.length && !register().configError}
-          fallback={<NoRepos message={register().configError?.message ?? 'The config lists no repositories.'} />}
+          fallback={<NoRepos message={register().configError?.message ?? 'The config lists no repositories.'} access={register().access} />}
         >
           <Frame labelledby="projects-list" class="max-w-6xl">
             <h2 id="projects-list" class="sr-only">

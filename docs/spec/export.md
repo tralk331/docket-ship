@@ -13,9 +13,14 @@ summary: docket-ship export --json prints every doc's header, links and the chec
 `docket-ship export --json` prints one JSON object to stdout and exits 0, even
 when the check finds errors (they are part of the output). `--json` is
 required, so a later format never changes what plain `export` means. The
-command is `cmd_export`, and the object is built by `export` in
-[docket_ship.py](../../cli/docket_ship.py). Other tools,
+command is `export_command` in [commands.rs](../../cli/crates/core/src/commands.rs),
+and the object is built by `export` in
+[export.rs](../../cli/crates/core/src/export.rs). Other tools,
 including the dashboard, read this and never parse doc files themselves.
+
+The core's WebAssembly build returns the same object from a function call,
+for the files it is handed; the dashboard uses that instead of the command
+[D-0017].
 
 ## Shape
 

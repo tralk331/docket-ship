@@ -18,8 +18,13 @@ across all of the team's projects.
 
 - The dashboard is configured with a list of git repos (URL, branch, and
   credentials when the repo is private).
-- For each repo it clones or pulls, runs `docket_ship.py export --json` on the
-  checkout, and stores the latest result.
+- For each repo it clones or pulls, exports the checkout, and stores the
+  latest result.
+- It exports by calling the Rust core's WebAssembly build in-process, handing
+  it the repo's files through the core's file interface: reads below a local
+  checkout's root that refuse any path outside it, or a downloaded repo held
+  in memory. It needs no Python and starts no process, so it runs on
+  serverless hosts such as Vercel [D-0017].
 - It never writes to a repo and has no ticket storage of its own. Every change
   to a doc happens in the repo.
 
@@ -52,5 +57,6 @@ The public demo has no repo list of its own. Each visitor brings theirs:
   no accounts; signing out clears the cookie.
 - On each request the server asks GitHub for the branch's commit with the
   visitor's token, which proves access, then serves the export cached for that
-  sha, or fetches the tarball at that sha, runs the export and caches it. A
-  cached export is never served without that check.
+  sha, or fetches the tarball at that sha, unpacks it in memory, exports it
+  and caches the result [D-0017]. A cached export is never served without
+  that check.

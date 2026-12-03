@@ -1,0 +1,15 @@
+[package]
+name = "docket-ship-wasm"
+description = "The docket-ship core for JavaScript: export a project from files the caller provides."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+docket-ship-core.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true

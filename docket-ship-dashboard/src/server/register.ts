@@ -1,20 +1,28 @@
-// Reads every configured repo through the CLI's JSON export (D-0011) and
-// keeps the latest result in memory. The dashboard never writes to a repo
-// (D-0010). Server-only: importing this from client code fails the build.
+// Reads every repo through the CLI's JSON export (D-0011). The dashboard
+// never writes to a repo (D-0010). Two sources:
+//
+// - `config`: the local checkouts listed in DASHBOARD_CONFIG, re-read at most
+//   every `refreshMinutes`, with the latest result kept in memory.
+// - `github`: the demo site (D-0015). Each visitor's session cookie names the
+//   repos they picked; github-repos.ts reads them with the visitor's token.
+//
+// Server-only: importing this from client code fails the build.
 import 'server-only';
 
 import { execFile } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { getRequestEvent } from '@solidjs/web';
 import * as v from 'valibot';
 import { env } from 'virtual:solid-env/server';
 
-import type { Overview, Register, Repo, Sheet } from '../lib/overview-types';
+import type { Access, Connect, Overview, Register, Repo, Sheet } from '../lib/overview-types';
 import { normalizeDocs, type RawDoc } from './docs';
+import { runExport } from './export-cli';
+import { appSettings, installUrl, MAX_REPOS, sessionOf, type ChosenRepo, type Session } from './github-app';
+import { exportAt, GitHubError, headCommit, installedRepos, PROVEN_FOR_MS } from './github-repos';
 import { buildSheet, type ExportResult } from './sheet';
-
-const run = promisify(execFile);
+import { TarError } from './tar';
 
 const ConfigSchema = v.object({
   refreshMinutes: v.optional(v.pipe(v.number(), v.minValue(1)), 10),
@@ -39,6 +47,25 @@ interface RepoRead {
   commit: string | null;
   failure: { at: Date; message: string } | null;
 }
+
+/** One repo to show, whichever source it came from. */
+interface RepoState {
+  name: string;
+  webUrl?: string;
+  fileUrl?: string;
+  read: RepoRead | undefined;
+}
+
+/** What every view is built from. */
+interface Current {
+  now: Date;
+  intervalMinutes: number;
+  repos: RepoState[];
+  configError: Overview['configError'];
+  access: Access;
+}
+
+// ── Source: the config file ─────────────────────────────────────────────────
 
 const reads = new Map<string, RepoRead>();
 let lastRefresh = 0;
@@ -65,20 +92,12 @@ async function loadConfig(): Promise<{ config: Config; dir: string } | { error: 
   }
 }
 
-async function git(cwd: string, args: string[]): Promise<string | null> {
-  try {
-    const { stdout } = await run('git', ['-C', cwd, ...args], { timeout: 10_000 });
-    return stdout.trim() || null;
-  } catch {
-    return null;
-  }
-}
-
-function firstLine(err: unknown): string {
-  const e = err as { stderr?: string; message?: string; code?: string };
-  if (e.code === 'ENOENT') return `Could not start ${env.PYTHON}. Set PYTHON to a Python 3.8+ executable.`;
-  const text = (e.stderr?.trim() || e.message || String(err)).split('\n').filter(Boolean);
-  return text[text.length - 1] ?? 'The export failed.';
+function git(cwd: string, args: string[]): Promise<string | null> {
+  return new Promise((resolve) => {
+    execFile('git', ['-C', cwd, ...args], { timeout: 10_000 }, (err, stdout) => {
+      resolve(err ? null : stdout.trim() || null);
+    });
+  });
 }
 
 async function readRepo(name: string, dir: string): Promise<void> {
@@ -87,13 +106,7 @@ async function readRepo(name: string, dir: string): Promise<void> {
   try {
     const folder = await stat(dir).catch(() => null);
     if (!folder?.isDirectory()) throw new Error(`There is no folder at ${dir}.`);
-    const cli = path.resolve(env.DOCKET_SHIP_CLI);
-    const { stdout } = await run(env.PYTHON, [cli, 'export', '--json'], {
-      cwd: dir,
-      timeout: 60_000,
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    const data = JSON.parse(stdout) as ExportResult;
+    const data = await runExport(dir);
     const [branch, commit] = await Promise.all([
       git(dir, ['rev-parse', '--abbrev-ref', 'HEAD']),
       git(dir, ['log', '-1', '--format=%h']),
@@ -106,7 +119,7 @@ async function readRepo(name: string, dir: string): Promise<void> {
       readAt: previous?.readAt ?? null,
       branch: previous?.branch ?? null,
       commit: previous?.commit ?? null,
-      failure: { at, message: firstLine(err) },
+      failure: { at, message: (err as Error).message },
     });
   }
 }
@@ -115,6 +128,87 @@ async function refresh(config: Config, dir: string): Promise<void> {
   await Promise.all(config.repos.map((r) => readRepo(r.name, path.resolve(dir, r.path))));
   lastRefresh = Date.now();
 }
+
+/** Loads the config and makes sure every repo has been read at least once. */
+async function fromConfig(now: Date): Promise<Current> {
+  const access: Access = { source: 'config' };
+  const loaded = await loadConfig();
+  if ('error' in loaded) {
+    return { now, intervalMinutes: 10, repos: [], configError: loaded.error, access };
+  }
+  const { config, dir } = loaded;
+  const stale = Date.now() - lastRefresh > config.refreshMinutes * 60_000;
+  const missing = config.repos.some((r) => !reads.has(r.name));
+  if (stale || missing) {
+    inflight ??= refresh(config, dir).finally(() => {
+      inflight = null;
+    });
+    // First read of a repo: wait for it. Later: serve the last read and
+    // refresh in the background.
+    if (missing) await inflight;
+  }
+  return {
+    now,
+    intervalMinutes: config.refreshMinutes,
+    repos: config.repos.map((r) => ({ name: r.name, webUrl: r.webUrl, fileUrl: r.fileUrl, read: reads.get(r.name) })),
+    configError: null,
+    access,
+  };
+}
+
+// ── Source: the visitor's GitHub repos ──────────────────────────────────────
+
+/** Repo names as the views show and route them: the repo's name, with its owner when two share one. */
+export function displayNames(repos: ChosenRepo[]): string[] {
+  const count = new Map<string, number>();
+  for (const r of repos) count.set(r.repo, (count.get(r.repo) ?? 0) + 1);
+  return repos.map((r) => (count.get(r.repo)! > 1 ? `${r.owner}-${r.repo}` : r.repo));
+}
+
+function failureText(err: unknown): string {
+  if (err instanceof GitHubError || err instanceof TarError) return err.message;
+  // Unexpected: log the error (never the token, which no error carries) and keep the page up.
+  console.error('[dashboard] reading a GitHub repo failed:', err);
+  return 'The repository could not be read.';
+}
+
+async function readGitHubRepo(session: Session, r: ChosenRepo, name: string): Promise<RepoState> {
+  const base = { name, webUrl: `https://github.com/${r.owner}/${r.repo}` };
+  try {
+    const sha = await headCommit(session.token, r);
+    const result = await exportAt(session.token, r, sha);
+    return {
+      ...base,
+      read: {
+        data: result.data,
+        readAt: result.readAt,
+        branch: r.branch,
+        commit: sha.slice(0, 7),
+        failure: result.failure ? { at: result.readAt, message: result.failure } : null,
+      },
+    };
+  } catch (err) {
+    // No access proven: show nothing from the cache.
+    return {
+      ...base,
+      read: { data: null, readAt: null, branch: r.branch, commit: null, failure: { at: new Date(), message: failureText(err) } },
+    };
+  }
+}
+
+async function fromGitHub(now: Date): Promise<Current> {
+  const app = appSettings()!;
+  const event = getRequestEvent();
+  const session = event ? sessionOf(event.locals) : null;
+  const access: Access = { source: 'github', login: session?.login ?? null, installUrl: installUrl(app) };
+  const intervalMinutes = Math.max(1, Math.round(PROVEN_FOR_MS / 60_000));
+  if (!session) return { now, intervalMinutes, repos: [], configError: null, access };
+  const names = displayNames(session.repos);
+  const repos = await Promise.all(session.repos.map((r, i) => readGitHubRepo(session, r, names[i]!)));
+  return { now, intervalMinutes, repos, configError: null, access };
+}
+
+// ── Views ───────────────────────────────────────────────────────────────────
 
 const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
@@ -136,69 +230,77 @@ function dateLabel(now: Date): string {
   return `${get('weekday')} ${get('day')} ${get('month')} ${get('year')}`;
 }
 
-/** Loads the config and makes sure every repo has been read at least once. */
-async function fresh(): Promise<{ config: Config; now: Date } | { error: Overview['configError']; now: Date }> {
+function current(): Promise<Current> {
   const now = new Date();
-  const loaded = await loadConfig();
-  if ('error' in loaded) return { error: loaded.error, now };
-  const { config, dir } = loaded;
-  const stale = Date.now() - lastRefresh > config.refreshMinutes * 60_000;
-  const missing = config.repos.some((r) => !reads.has(r.name));
-  if (stale || missing) {
-    inflight ??= refresh(config, dir).finally(() => {
-      inflight = null;
-    });
-    // First read of a repo: wait for it. Later: serve the last read and
-    // refresh in the background.
-    if (missing) await inflight;
-  }
-  return { config, now };
+  return appSettings() ? fromGitHub(now) : fromConfig(now);
 }
 
-function metaOf(name: string, now: Date) {
-  const read = reads.get(name);
+/** Who is signed in, without reading any repo: for the masthead. */
+export function readAccess(): Access {
+  const app = appSettings();
+  if (!app) return { source: 'config' };
+  const event = getRequestEvent();
+  const session = event ? sessionOf(event.locals) : null;
+  return { source: 'github', login: session?.login ?? null, installUrl: installUrl(app) };
+}
+
+function metaOf(repo: RepoState, now: Date) {
+  const read = repo.read;
   return {
-    read,
-    meta: {
-      name,
-      branch: read?.branch ?? null,
-      commit: read?.commit ?? null,
-      readLabel: read?.readAt ? timeLabel(read.readAt, now) : null,
-      failure: read?.failure ? { at: timeLabel(read.failure.at, now), message: read.failure.message } : null,
-    },
+    name: repo.name,
+    branch: read?.branch ?? null,
+    commit: read?.commit ?? null,
+    readLabel: read?.readAt ? timeLabel(read.readAt, now) : null,
+    failure: read?.failure ? { at: timeLabel(read.failure.at, now), message: read.failure.message } : null,
   };
 }
 
 export async function readOverview(): Promise<Overview> {
-  const state = await fresh();
-  if ('error' in state) {
-    return { dateLabel: dateLabel(state.now), intervalMinutes: 10, sheets: [], configError: state.error };
-  }
-  const { config, now } = state;
-  const sheets: Sheet[] = config.repos.map((repo) => {
-    const { read, meta } = metaOf(repo.name, now);
-    return buildSheet(meta, read?.data ?? null, now);
-  });
-  return { dateLabel: dateLabel(now), intervalMinutes: config.refreshMinutes, sheets, configError: null };
+  const { now, intervalMinutes, repos, configError, access } = await current();
+  const sheets: Sheet[] = repos.map((repo) => buildSheet(metaOf(repo, now), repo.read?.data ?? null, now));
+  return { dateLabel: dateLabel(now), intervalMinutes, sheets, configError, access };
 }
 
 export async function readRegister(): Promise<Register> {
-  const state = await fresh();
-  if ('error' in state) {
-    return { dateLabel: dateLabel(state.now), intervalMinutes: 10, repos: [], configError: state.error };
-  }
-  const { config, now } = state;
-  const repos: Repo[] = config.repos.map((repo) => {
-    const { read, meta } = metaOf(repo.name, now);
+  const { now, intervalMinutes, repos: states, configError, access } = await current();
+  const repos: Repo[] = states.map((repo) => {
+    const meta = metaOf(repo, now);
+    const data = repo.read?.data ?? null;
     const docs = normalizeDocs(
       repo.name,
-      (read?.data?.docs ?? []) as RawDoc[],
+      (data?.docs ?? []) as RawDoc[],
       { webUrl: repo.webUrl, fileUrl: repo.fileUrl, branch: meta.branch },
       now,
     );
     // The same snapshot and recent list the overview's sheet carries.
-    const sheet = buildSheet(meta, read?.data ?? null, now);
-    return { ...meta, issues: read?.data?.issues ?? [], docs, snapshot: sheet.snapshot, recent: sheet.recent };
+    const sheet = buildSheet(meta, data, now);
+    return { ...meta, issues: data?.issues ?? [], docs, snapshot: sheet.snapshot, recent: sheet.recent };
   });
-  return { dateLabel: dateLabel(now), intervalMinutes: config.refreshMinutes, repos, configError: null };
+  return { dateLabel: dateLabel(now), intervalMinutes, repos, configError, access };
+}
+
+/** The repos the visitor may pick from, grouped by installation. */
+export async function readConnect(): Promise<Connect> {
+  const access = readAccess();
+  const base: Connect = { access, installations: [], maxRepos: MAX_REPOS, error: null };
+  const app = appSettings();
+  const event = getRequestEvent();
+  const session = app && event ? sessionOf(event.locals) : null;
+  if (!session) return base;
+  const chosen = new Set(session.repos.map((r) => `${r.owner}/${r.repo}`));
+  try {
+    const installations = await installedRepos(session.token);
+    return {
+      ...base,
+      installations: installations.map((i) => ({
+        account: i.account,
+        repos: i.repos.map((r) => {
+          const fullName = `${r.owner}/${r.repo}`;
+          return { fullName, repo: r.repo, branch: r.branch, private: r.private, chosen: chosen.has(fullName) };
+        }),
+      })),
+    };
+  } catch (err) {
+    return { ...base, error: failureText(err) };
+  }
 }

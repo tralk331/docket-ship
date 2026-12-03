@@ -20,6 +20,20 @@ export default {
     DOCKET_SHIP_CLI: v.optional(path, '../cli/docket_ship.py'),
     // A Python 3.8+ executable to run the CLI with.
     PYTHON: v.optional(path, process.platform === 'win32' ? 'python' : 'python3'),
+
+    // Where the repo list comes from: `config` reads DASHBOARD_CONFIG's local
+    // checkouts; `github` lets each visitor sign in with the GitHub App and
+    // pick their own repos (the demo site, D-0015). The GH_APP_* vars and
+    // SESSION_SECRET are required for `github`; server/github-app.ts checks.
+    DASHBOARD_SOURCE: v.optional(v.picklist(['config', 'github']), 'config'),
+    GH_APP_CLIENT_ID: v.optional(v.string()),
+    GH_APP_CLIENT_SECRET: v.optional(v.string()),
+    /** The app's URL name, from https://github.com/apps/<slug>, for the install link. */
+    GH_APP_SLUG: v.optional(v.string()),
+    /** Encrypts the session cookie; at least 32 characters. */
+    SESSION_SECRET: v.optional(v.string()),
+    /** The site's public origin, e.g. https://demo.example.com; defaults to the request's. */
+    PUBLIC_URL: v.optional(v.pipe(v.string(), v.url())),
   },
   client: {
     VITE_APP_NAME: v.optional(v.pipe(v.string(), v.minLength(1)), 'docket-ship'),

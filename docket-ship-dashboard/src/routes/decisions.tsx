@@ -107,7 +107,7 @@ export default function Decisions() {
 
         <Show
           when={register().repos.length && !register().configError}
-          fallback={<NoRepos message={register().configError?.message ?? 'The config lists no repositories.'} />}
+          fallback={<NoRepos message={register().configError?.message ?? 'The config lists no repositories.'} access={register().access} />}
         >
           <Frame labelledby="decisions-list" class="max-w-6xl">
             <h2 id="decisions-list" class="sr-only">

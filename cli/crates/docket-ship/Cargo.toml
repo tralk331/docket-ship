@@ -1,0 +1,14 @@
+[package]
+name = "docket-ship"
+description = "Keeps a project's specs, decisions and tickets consistent."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+docket-ship-core.workspace = true
+clap.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

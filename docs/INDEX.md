@@ -4,17 +4,16 @@
 
 ## Specs
 
-- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0003, T-0005, T-0006
-- [dashboard](spec/dashboard.md) · draft · The team dashboard — A self-hosted, read-only web view of every project's specs, decisions and tickets, built from the CLI's JSON export of each repo. · open: T-0011, T-0012, T-0016
-- [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the single Python file, CONVENTIONS.md and the plugin; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0004
-- [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
-- [plugin](spec/plugin.md) · active · The Claude Code plugin — Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that checks docs after every edit.
+- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0003, T-0005, T-0006, T-0017
+- [dashboard](spec/dashboard.md) · draft · The team dashboard — A self-hosted, read-only web view of every project's specs, decisions and tickets, built from the CLI's JSON export of each repo. · open: T-0011, T-0012, T-0016, T-0017, T-0020
+- [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the Rust workspace (core library, binary, WebAssembly build), CONVENTIONS.md and the plugin; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0019
+- [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools. · open: T-0020
+- [plugin](spec/plugin.md) · active · The Claude Code plugin — Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that checks docs after every edit. · open: T-0019
 - [ticket-fields](spec/ticket-fields.md) · draft · Ticket fields for teams — Optional assignee, priority and labels on tickets; assignees come from the people list in docket-ship.cfg, labels are free and listed in the index.
 
 ## Decisions
 
 - [D-0001](decisions/D-0001-split-docs-into-specs-decisions-and-tickets.md) · accepted · 2026-11-12 — Split docs into specs, decisions and tickets · affects: checks
-- [D-0003](decisions/D-0003-write-the-tool-as-one-stdlib-only-python-file.md) · accepted · 2026-11-12 — Write the tool as one stdlib-only Python file · affects: distribution
 - [D-0004](decisions/D-0004-specs-describe-the-accepted-design-build-status.md) · accepted · 2026-11-12 — Specs describe the accepted design; build status lives in tickets · affects: checks
 - [D-0005](decisions/D-0005-copy-the-conventions-into-each-project-and-warn.md) · accepted · 2026-11-12 — Copy the conventions into each project and warn on drift · affects: distribution, checks
 - [D-0006](decisions/D-0006-rename-the-tool-to-docket-ship.md) · accepted · 2026-11-12 — Rename the tool to docket-ship · affects: distribution
@@ -26,19 +25,29 @@
 - [D-0013](decisions/D-0013-ship-the-dashboard-self-hosted-first-and-a-paid.md) · accepted · 2026-11-19 — Ship the dashboard self-hosted first and a paid hosted version later · affects: dashboard
 - [D-0014](decisions/D-0014-tickets-get-optional-assignee-priority-and-labels.md) · accepted · 2026-12-02 — Tickets get optional assignee, priority and labels · affects: ticket-fields, checks, export, distribution, plugin, dashboard
 - [D-0015](decisions/D-0015-the-demo-dashboard-reads-repos-through-a-github.md) · accepted · 2026-12-03 — The demo dashboard reads repos through a GitHub App with the token kept in the visitor's browser · affects: dashboard
+- [D-0016](decisions/D-0016-rewrite-docket-ship-in-rust-as-a-core-library-with.md) · accepted · 2026-12-03 — Rewrite docket-ship in Rust as a core library with a command-line binary · affects: distribution, plugin
+- [D-0017](decisions/D-0017-the-dashboard-runs-the-export-as-the-rust-core.md) · accepted · 2026-12-03 — The dashboard runs the export as the Rust core compiled to WebAssembly · affects: dashboard, export
+- [D-0018](decisions/D-0018-the-plugin-downloads-its-pinned-docket-ship-binary.md) · accepted · 2026-12-03 — The plugin downloads its pinned docket-ship binary on first use · affects: plugin
+- [D-0019](decisions/D-0019-the-rust-core-uses-four-dependencies-a-synchronous.md) · accepted · 2026-12-03 — The Rust core uses four dependencies, a synchronous file interface and the Python tool's exact output · affects: distribution
 
-Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
+Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0003](decisions/D-0003-write-the-tool-as-one-stdlib-only-python-file.md) → D-0016, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
 
 ## Open tickets
 
+- [T-0016](work/T-0016-let-demo-visitors-connect-repos-through-the-github.md) · doing · Let demo visitors connect repos through the GitHub App · specs: dashboard · blocked by: T-0011
 - [T-0003](work/T-0003-warn-when-an-accepted-decision-is-edited.md) · open · Warn when an accepted decision is edited · specs: checks
-- [T-0004](work/T-0004-install-docket-for-use-outside-claude-code.md) · open · Install docket-ship for use outside Claude Code · specs: distribution
 - [T-0005](work/T-0005-support-decisions-migrated-without-a-known-date.md) · open · Support decisions migrated without a known date · specs: checks
 - [T-0006](work/T-0006-check-references-from-code-into-docs.md) · open · Check references from code into docs · specs: checks
 - [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0011](work/T-0011-build-the-read-only-team-dashboard.md) · open · Build the read-only team dashboard · specs: dashboard · blocked by: T-0010
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
-- [T-0016](work/T-0016-let-demo-visitors-connect-repos-through-the-github.md) · open · Let demo visitors connect repos through the GitHub App · specs: dashboard · blocked by: T-0011
+- [T-0017](work/T-0017-keep-the-export-inside-the-project-root-for.md) · open · Keep the export inside the project root for untrusted repos · #security · specs: checks, dashboard · blocked by: T-0018
+- [T-0019](work/T-0019-release-prebuilt-binaries-and-switch-the-plugin-to.md) · open · Release prebuilt binaries and switch the plugin to them · specs: distribution, plugin · blocked by: T-0018
+- [T-0020](work/T-0020-run-the-dashboard-s-export-through-the-core-s.md) · open · Run the dashboard's export through the core's WebAssembly build · specs: dashboard, export · blocked by: T-0018
 
-7 closed (`docket-ship list tickets --status done`).
+9 closed (`docket-ship list tickets --status done`).
+
+## Labels
+
+security (1)

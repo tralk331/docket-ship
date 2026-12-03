@@ -49,10 +49,10 @@ export default function Project() {
               <PageHead title="No such project" trail={<a href={projectsHref()} class="text-register underline">Projects</a>} />
               <Show
                 when={register().repos.length}
-                fallback={<NoRepos message="The config lists no repositories." />}
+                fallback={<NoRepos message="The config lists no repositories." access={register().access} />}
               >
                 <p class="max-w-2xl border-[1.5px] border-graphite bg-sheet p-5 text-sm">
-                  The dashboard config has no repository named{' '}
+                  The dashboard shows no repository named{' '}
                   <span class="font-mono text-xs">{params.name}</span>. See{' '}
                   <a href={projectsHref()} class="text-register underline">
                     every project

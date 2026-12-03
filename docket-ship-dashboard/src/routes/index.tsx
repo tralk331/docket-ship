@@ -5,7 +5,7 @@ import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import Delta from '../components/Delta';
 import Masthead from '../components/Masthead';
 import ProjectSheet from '../components/ProjectSheet';
-import { readMeta } from '../components/parts';
+import { GitHubNote, loginOf, readMeta } from '../components/parts';
 import { computeChanges, snapshotOf, takeBaseline, type Seen } from '../lib/changes';
 import { getOverview } from '../lib/register';
 
@@ -77,7 +77,14 @@ export default function Overview() {
           fallback={
             <Show
               when={overview().sheets.length}
-              fallback={<SetupNote message="The config lists no repositories." path={null} />}
+              fallback={
+                <Show
+                  when={overview().access.source === 'github'}
+                  fallback={<SetupNote message="The config lists no repositories." path={null} />}
+                >
+                  <GitHubNote login={loginOf(overview().access)} />
+                </Show>
+              }
             >
               <div class="grid grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] items-start gap-6">
                 <For each={overview().sheets}>

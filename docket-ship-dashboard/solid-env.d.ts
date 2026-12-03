@@ -23,6 +23,12 @@ declare module 'virtual:solid-env/server' {
     readonly "DASHBOARD_CONFIG": __Out<__Schema["server"]["DASHBOARD_CONFIG"]>;
     readonly "DOCKET_SHIP_CLI": __Out<__Schema["server"]["DOCKET_SHIP_CLI"]>;
     readonly "PYTHON": __Out<__Schema["server"]["PYTHON"]>;
+    readonly "DASHBOARD_SOURCE": __Out<__Schema["server"]["DASHBOARD_SOURCE"]>;
+    readonly "GH_APP_CLIENT_ID": __Out<__Schema["server"]["GH_APP_CLIENT_ID"]>;
+    readonly "GH_APP_CLIENT_SECRET": __Out<__Schema["server"]["GH_APP_CLIENT_SECRET"]>;
+    readonly "GH_APP_SLUG": __Out<__Schema["server"]["GH_APP_SLUG"]>;
+    readonly "SESSION_SECRET": __Out<__Schema["server"]["SESSION_SECRET"]>;
+    readonly "PUBLIC_URL": __Out<__Schema["server"]["PUBLIC_URL"]>;
     readonly "VITE_APP_NAME": __Out<__Schema["client"]["VITE_APP_NAME"]>;
   };
   export { env };

@@ -2,12 +2,12 @@
 id: D-0003
 type: decision
 title: Write the tool as one stdlib-only Python file
-status: accepted
+status: superseded
 date: 2026-11-12
 summary: docket.py runs on Python 3.8+ with no dependencies, so it works in non-Node projects such as Godot.
 affects: [distribution]
 supersedes: []
-superseded_by:
+superseded_by: D-0016
 ---
 
 ## Context

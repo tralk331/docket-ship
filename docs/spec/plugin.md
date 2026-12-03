@@ -15,12 +15,16 @@ The plugin lives in `cli/`, and the repo root holds its marketplace [D-0012]:
 | `.claude-plugin/marketplace.json` | At the repo root; one entry, `source: "./cli"` |
 | `cli/.claude-plugin/plugin.json` | Manifest, name `docket-ship` |
 | `cli/skills/<name>/SKILL.md` | The four skills |
-| `cli/hooks/hooks.json`, `cli/hooks/register.ts` | The check-after-edit hook |
+| `cli/hooks/hooks.json`, `cli/hooks/register.ts` | The check-after-edit hook, which also fetches the binary |
+| `cli/bin/docket-ship`, `cli/bin/docket-ship.cmd` | Launchers that run the binary [D-0018] |
+| `cli/bin/checksums.sha256` | SHA-256 of each platform's binary for this version [D-0018] |
 
 ## Skills
 
-Each skill finds the script two folders above its own base directory, and
-offers `init` when the project has no `docket-ship.cfg`.
+Each skill runs the `docket-ship` binary [D-0016] through the launcher two
+folders above its own base directory [D-0018], and offers `init` when the
+project has no `docket-ship.cfg`. When the launcher reports that the binary
+is not ready, the skill says so instead of editing docs by hand.
 
 | Skill | Does |
 | ----- | ---- |
@@ -29,15 +33,32 @@ offers `init` when the project has no `docket-ship.cfg`.
 | `docs-audit` | Compares each spec's claims with the code and reports drift by kind of fix; changes no code |
 | `docs-migrate` | Turns existing docs into specs, decisions and tickets, confirming the plan first, writing decisions in bulk and fixing references from code |
 
+## The binary [D-0018]
+
+The plugin runs the binary of its own `version` from `plugin.json`, built by
+the GitHub release `v<version>`.
+
+- When the plugin loads, `register.ts` checks the cache and, if the binary
+  for this platform is missing, downloads it from that release in the
+  background.
+- It compares the download's SHA-256 with `cli/bin/checksums.sha256`. A
+  mismatch is deleted, logged to the debug log, and never run.
+- The cache is `docket-ship/<version>/` in the OS cache folder:
+  `$XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on macOS,
+  `%LOCALAPPDATA%` on Windows.
+- The launchers run the cached binary. Without one, they run `docket-ship`
+  from `PATH` when its `--version` matches; otherwise they exit with code 4
+  and a message that the binary is not ready.
+
 ## Hook [D-0008]
 
 `cli/hooks/register.ts` hooks `tool.call` for `Edit` and `Write`:
 
 - It acts after a successful call on a `.md` file under a `docs/` folder,
   except `INDEX.md`.
-- It finds Python 3 once per load (`python3`, then `python`, then `py -3`),
-  probing each with `--version`.
-- It runs `docket_ship.py --from <file> check --fix`.
+- It runs `docket-ship --from <file> check --fix` through the launcher
+  [D-0016] [D-0018].
 - It adds the report to the result's `context`, and only when the check isn't
-  clean. Exit code 3 (not a docket-ship project), no Python, or a failed run
+  clean. Exit code 3 (not a docket-ship project), exit code 4 (binary not ready),
+  or a failed run
   adds nothing; a failed run is logged to the debug log.
