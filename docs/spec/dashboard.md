@@ -37,3 +37,20 @@ across all of the team's projects.
 The dashboard ships as a self-hosted package that a team runs on its own
 machine or server. It has no accounts; access control is left to whoever
 hosts it.
+
+## The demo site [D-0015]
+
+The public demo has no repo list of its own. Each visitor brings theirs:
+
+- Repo access comes from a GitHub App with read-only Contents and Metadata
+  permissions. An org admin installs it on the repos it may read; each team
+  member signs in with GitHub separately and picks repos from the app's
+  installations.
+- The access token, refresh token and chosen repos live in an
+  `HttpOnly; Secure; SameSite=Lax` cookie. The server exchanges and refreshes
+  tokens with the app's secret and never stores or logs them. There are still
+  no accounts; signing out clears the cookie.
+- On each request the server asks GitHub for the branch's commit with the
+  visitor's token, which proves access, then serves the export cached for that
+  sha, or fetches the tarball at that sha, runs the export and caches it. A
+  cached export is never served without that check.
