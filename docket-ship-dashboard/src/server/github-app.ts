@@ -44,7 +44,7 @@ export const MAX_REPOS = 20;
 export interface AppSettings {
   clientId: string;
   clientSecret: string;
-  slug: string | null;
+  slug: string;
   key: Buffer;
 }
 
@@ -54,7 +54,7 @@ let settings: AppSettings | null | undefined;
 export function appSettings(): AppSettings | null {
   if (settings !== undefined) return settings;
   if (env.DASHBOARD_SOURCE !== 'github') return (settings = null);
-  const missing = (['GH_APP_CLIENT_ID', 'GH_APP_CLIENT_SECRET', 'SESSION_SECRET'] as const).filter((k) => !env[k]);
+  const missing = (['GH_APP_CLIENT_ID', 'GH_APP_CLIENT_SECRET', 'GH_APP_SLUG', 'SESSION_SECRET'] as const).filter((k) => !env[k]);
   if (missing.length) {
     throw new Error(`DASHBOARD_SOURCE=github needs ${missing.join(', ')}.`);
   }
@@ -62,7 +62,7 @@ export function appSettings(): AppSettings | null {
   settings = {
     clientId: env.GH_APP_CLIENT_ID!,
     clientSecret: env.GH_APP_CLIENT_SECRET!,
-    slug: env.GH_APP_SLUG || null,
+    slug: env.GH_APP_SLUG!,
     key: createHash('sha256').update(`docket-ship session v1\0${env.SESSION_SECRET}`).digest(),
   };
   return settings;
@@ -70,7 +70,7 @@ export function appSettings(): AppSettings | null {
 
 /** The page where a visitor installs the app on more repos. */
 export function installUrl(app: AppSettings): string {
-  return app.slug ? `https://github.com/apps/${encodeURIComponent(app.slug)}/installations/new` : 'https://github.com/settings/installations';
+  return `https://github.com/apps/${encodeURIComponent(app.slug)}/installations/new`;
 }
 
 // ── Sealed cookies ──────────────────────────────────────────────────────────
