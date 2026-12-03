@@ -8,6 +8,10 @@ Built on Solid 2.0 with streaming SSR, file-system routing
 (`src/routes`) and Tailwind CSS v4 (`src/App.css`). Read [AGENTS.md](AGENTS.md)
 before writing Solid code: 2.0 differs from 1.x and from React.
 
+The design tokens, fonts, base styles and generic parts come from
+`@docket-ship/ui` in [`packages/ui`](../packages/ui), which the public site
+shares (D-0024). The repo root is an npm workspace, so install there.
+
 ## Setup
 
 The server exports each repo with the docket-ship core compiled to
@@ -18,7 +22,7 @@ target and the `wasm-bindgen` CLI of the version `cli/Cargo.lock` pins:
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130   # the script says if this differs
-npm install
+npm install           # at the repo root: the npm workspace (D-0024)
 cp .env.example .env   # optional: every variable has a default (see env.ts)
 ```
 
@@ -120,7 +124,9 @@ without setting `PUBLIC_URL`.
 In the Vercel project:
 
 - **Root Directory:** `docket-ship-dashboard`, with "Include files outside
-  the root directory in the Build Step" on, since the build compiles `../cli`.
+  the root directory in the Build Step" on, since the build compiles `../cli`
+  and imports `../packages/ui`. Vercel finds the npm workspace and installs
+  from the repo root.
 - **Framework Preset:** Other. **Build Command:** `npm run vercel-build`
   (Vercel picks it up on its own, but naming it removes doubt). Leave the
   output directory and install command at their defaults: Vercel reads
@@ -154,7 +160,7 @@ In the Vercel project:
 | `npm run vercel-build` | `build`, then Vercel's output in `.vercel/output` (see above) |
 | `npm start` | Runs the production build (`dist/server/node.js`) |
 | `npm test` | Vitest: `client` (jsdom, `src/**/*.test.{ts,tsx}` outside `src/server`) and `server` (node, `src/server/**/*.test.ts`) |
-| `npm run lint` | oxlint with the Solid rules |
+| `npm run lint` | At the repo root: oxlint with the Solid rules, over the dashboard and `packages/ui` (`oxlint.config.ts`) |
 
 ## Layout
 
@@ -164,7 +170,7 @@ In the Vercel project:
 | `src/App.tsx` | The router and app-wide `<Title>` |
 | `src/router.ts` | The router instance, built from `src/routes` |
 | `src/routes/` | Pages, one per view above, and `[...404].tsx` the catch-all; `GET`/`POST` exports make API routes |
-| `src/components/` | The register's shared parts (`parts.tsx`), the overview's sheet, ticket rows, filters, masthead and revision delta |
+| `src/components/` | The dashboard's own parts (`parts.tsx`: doc links, row ids, notes, empty states; generic parts are in `@docket-ship/ui`), the overview's sheet, ticket rows, filters, masthead and revision delta |
 | `src/server/` | Server-only: reading repos (`register.ts`) through the core's export (`export-core.ts`, over `wasm/`, which `scripts/build-wasm.mjs` generates), turning an export into a sheet (`sheet.ts`) and into docs (`docs.ts`); the demo's GitHub App sign-in (`github-app.ts`), repo reads (`github-repos.ts`) and tarball unpacking (`tar.ts`) |
 | `src/lib/` | The server functions (`register.ts`), view-model types, derivations shared by the views (`model.ts`), hrefs (`links.ts`) and the since-last-visit diff (`changes.ts`, `use-changes.ts`) |
 | `src/middleware.ts` | Server middleware chain: the demo's session, then API routes |

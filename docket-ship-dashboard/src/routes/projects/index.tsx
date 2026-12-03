@@ -1,9 +1,10 @@
 import { Title } from '@solidjs/meta';
 import type { RouteDefinition } from '@solidjs/router';
 import { createMemo, For, Show } from 'solid-js';
+import { ColumnHead, Frame, Label, PageHead } from '@docket-ship/ui';
 
 import Masthead from '../../components/Masthead';
-import { ColumnHead, DocLink, Frame, Label, NoRepos, PageHead, plural, readMeta } from '../../components/parts';
+import { DocLink, NoRepos, plural, readMeta } from '../../components/parts';
 import { projectHref } from '../../lib/links';
 import { repoCounts, type RepoCounts } from '../../lib/model';
 import type { Repo } from '../../lib/overview-types';

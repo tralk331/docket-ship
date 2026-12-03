@@ -41,6 +41,10 @@ across all of the team's projects.
 | Decisions | Recent decisions across projects, newest first, with what they supersede |
 | Project | One repo's index: specs with their open tickets, decisions, tickets |
 
+Its design tokens, fonts, base styles and generic parts (title blocks, labels,
+frames, page heads, the wordmark) come from `@docket-ship/ui` in
+`packages/ui`, which the public site shares [D-0024].
+
 ## Running it [D-0013]
 
 The dashboard ships as a self-hosted package that a team runs on its own

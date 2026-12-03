@@ -33,6 +33,7 @@
 - [D-0021](decisions/D-0021-the-self-hosted-dashboard-reads-local-checkouts-as.md) · accepted · 2026-12-03 — The self-hosted dashboard reads local checkouts as they are and never pulls · affects: dashboard
 - [D-0022](decisions/D-0022-a-decision-s-date-is-when-it-was-made-as-precise.md) · accepted · 2026-12-03 — A decision's date is when it was made, as precise as known, with an optional recorded date · affects: checks
 - [D-0023](decisions/D-0023-project-wide-coding-rules-stay-in-the-agent-file.md) · accepted · 2026-12-03 — Project-wide coding rules stay in the agent file, not in docs · affects: distribution, plugin
+- [D-0024](decisions/D-0024-the-apps-share-one-source-only-ui-package-in-an.md) · accepted · 2026-12-03 — The apps share one source-only UI package in an npm workspace · affects: dashboard, distribution
 
 Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0003](decisions/D-0003-write-the-tool-as-one-stdlib-only-python-file.md) → D-0016, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
 

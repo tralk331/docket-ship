@@ -1,0 +1,21 @@
+{
+  "name": "docket-ship-workspace",
+  "private": true,
+  "description": "npm workspace of the web apps and their shared UI package (D-0024); the CLI is the Cargo workspace in cli/",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "docket-ship-dashboard"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w docket-ship-dashboard",
+    "build": "npm run build -w docket-ship-dashboard",
+    "test": "npm test -w docket-ship-dashboard -- --run",
+    "lint": "oxlint docket-ship-dashboard/src packages/ui/src"
+  },
+  "devDependencies": {
+    "eslint-plugin-solid": "~0.20.0",
+    "oxlint": "~1.92.0",
+    "typescript": "^7.0.2"
+  }
+}

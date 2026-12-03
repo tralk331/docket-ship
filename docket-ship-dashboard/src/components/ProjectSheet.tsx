@@ -1,9 +1,10 @@
 import { For, Show } from 'solid-js';
+import { Cell, Label, TitleBlock } from '@docket-ship/ui';
 
 import type { Closed } from '../lib/changes';
 import { projectHref, ticketsHref } from '../lib/links';
 import type { Notice, Sheet } from '../lib/overview-types';
-import { Cell, Changed, DocLink, Label, PriorityTag, RepoNotes, RowId, TitleBlock, plural } from './parts';
+import { Changed, DocLink, PriorityTag, RepoNotes, RowId, plural } from './parts';
 
 function SectionHead(props: { children: string; id: string }) {
   return (

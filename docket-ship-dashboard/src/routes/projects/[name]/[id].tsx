@@ -2,9 +2,10 @@ import { Title } from '@solidjs/meta';
 import { useParams, type RouteDefinition } from '@solidjs/router';
 import { createMemo, For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { Cell, Frame, Label, PageHead, TitleBlock } from '@docket-ship/ui';
 
 import Masthead from '../../../components/Masthead';
-import { Cell, ChangeLine, DocLink, Frame, Label, PageHead, TitleBlock, readMeta } from '../../../components/parts';
+import { ChangeLine, DocLink, readMeta } from '../../../components/parts';
 import { HoldChain, Labels } from '../../../components/TicketRow';
 import { projectHref, projectsHref, ticketsHref } from '../../../lib/links';
 import { docIndex, findDoc, findRepo, heldBy, holds, isLive, reverseLinks } from '../../../lib/model';

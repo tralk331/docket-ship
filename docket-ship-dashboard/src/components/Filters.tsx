@@ -2,8 +2,7 @@
 // the URL, so a filtered view can be shared; a change applies at once.
 import { useSearchParams } from '@solidjs/router';
 import { For, Show } from 'solid-js';
-
-import { Label } from './parts';
+import { Label } from '@docket-ship/ui';
 
 export interface FilterOption {
   value: string;

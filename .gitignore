@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 # Rust build output
 target/
+
+# npm workspace (D-0024)
+node_modules/

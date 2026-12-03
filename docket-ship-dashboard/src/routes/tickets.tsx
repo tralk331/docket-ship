@@ -1,21 +1,11 @@
 import { Title } from '@solidjs/meta';
 import type { RouteDefinition } from '@solidjs/router';
 import { createMemo, For, Show } from 'solid-js';
+import { Cell, ColumnHead, Frame, Label, PageHead, TitleBlock } from '@docket-ship/ui';
 
 import Filters, { useFilters, type FilterDef } from '../components/Filters';
 import Masthead from '../components/Masthead';
-import {
-  Cell,
-  ChangeLine,
-  ColumnHead,
-  Frame,
-  Label,
-  NoRepos,
-  PageHead,
-  TitleBlock,
-  plural,
-  readMeta,
-} from '../components/parts';
+import { ChangeLine, NoRepos, plural, readMeta } from '../components/parts';
 import TicketRow, { TICKET_GRID_WIDE } from '../components/TicketRow';
 import { numberInOrder } from '../lib/changes';
 import { ticketsHref } from '../lib/links';

@@ -15,7 +15,11 @@ summary: A monorepo whose cli/ folder holds the Rust workspace (core library wit
 | `cli/` | The tool's Cargo workspace, its conventions, tests and the Claude Code plugin [D-0016] |
 | `docket-ship-dashboard/` | The team dashboard (see [dashboard](./dashboard.md)) |
 | `site/` | The public site |
+| `packages/ui/` | `@docket-ship/ui`: the design tokens, fonts, base styles and shared components of the dashboard and the site, as source [D-0024] |
 | `docs/` | These docs, for the whole repo |
+
+The repo root is an npm workspace of `packages/*`, `docket-ship-dashboard`
+and `site`, with one lockfile; `npm install` runs there [D-0024].
 
 ## The tool [D-0016] [D-0006]
 

@@ -1,9 +1,10 @@
 import { Title } from '@solidjs/meta';
 import type { RouteDefinition } from '@solidjs/router';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import { ColumnHead, Frame, Label, PageHead } from '@docket-ship/ui';
 
 import Masthead from '../components/Masthead';
-import { ColumnHead, Frame, GitHubNote, Label, loginOf, PageHead } from '../components/parts';
+import { GitHubNote, loginOf } from '../components/parts';
 import type { Access } from '../lib/overview-types';
 import { getConnect } from '../lib/register';
 

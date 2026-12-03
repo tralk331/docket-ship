@@ -1,4 +1,5 @@
 import { createMemo, For, Show } from 'solid-js';
+import { Wordmark } from '@docket-ship/ui';
 
 import { decisionsHref, projectsHref, ticketsHref } from '../lib/links';
 import type { Access } from '../lib/overview-types';
@@ -21,9 +22,7 @@ export default function Masthead(props: { current?: string; meta?: string }) {
 
   return (
     <header class="flex flex-wrap items-center gap-x-8 gap-y-2 border-b-2 border-graphite bg-sheet px-5 py-3 md:px-8">
-      <a href={paths()} class="text-[1.0625rem] font-bold tracking-[-0.01em] text-graphite no-underline">
-        docket-ship
-      </a>
+      <Wordmark href={paths()} />
       <nav aria-label="Views" class="-mx-1 overflow-x-auto">
         <ul class="flex gap-1 px-1">
           <For each={VIEWS}>

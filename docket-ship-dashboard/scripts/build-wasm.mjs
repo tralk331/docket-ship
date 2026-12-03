@@ -63,7 +63,7 @@ function installRust() {
   if (run(tool('rustup'), ['target', 'add', TARGET]) !== 0) fail(`adding the ${TARGET} target failed.`);
 }
 
-/** Downloads the prebuilt wasm-bindgen CLI into node_modules/.cache (kept between Vercel builds). */
+/** Downloads the prebuilt wasm-bindgen CLI into node_modules/.cache, which Vercel's build cache may keep. */
 function installBindgen(version) {
   if (process.platform !== 'linux' || process.arch !== 'x64') {
     fail(`--install downloads wasm-bindgen for Linux x64 only; run: cargo install wasm-bindgen-cli --version ${version}`);

@@ -1,0 +1,25 @@
+{
+  "name": "@docket-ship/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Drawing Register's tokens, fonts, base styles and shared parts, as source (D-0024)",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    ".": {
+      "types": "./src/index.ts",
+      "solid": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
+  }
+}
