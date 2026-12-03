@@ -30,6 +30,10 @@ blocked_by: [T-0018]
   `export-core.test.ts`), in-memory `unpackTarGz`; `DOCKET_SHIP_BIN` is gone.
   This repo's GitHub tarball, unpacked in memory, exports byte-identical to
   the binary's export of the same commit.
-- Left: a Vercel adapter for the build (`dist/server/node.js` exports
-  `listener`), and the deploy with the GitHub App on a private and a public
-  repo.
+- Built: `npm run vercel-build` and `scripts/vercel-output.mjs`, which write
+  Vercel's Build Output API layout with the server bundled into one function.
+  Copied away from `node_modules` and served locally, the function exports
+  both config repos and, in GitHub mode, sends an `https://` callback URL
+  and `Secure` cookies.
+- Left: deploy to Vercel (project settings in the dashboard README) and try
+  the GitHub App sign-in on a private and a public repo.

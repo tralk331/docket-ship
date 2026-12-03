@@ -63,3 +63,6 @@ The public demo has no repo list of its own. Each visitor brings theirs:
   sha, or fetches the tarball at that sha, unpacks it in memory, exports it
   and caches the result [D-0017]. A cached export is never served without
   that check.
+- It runs on Vercel: `docket-ship-dashboard/scripts/vercel-output.mjs` turns the build into
+  Vercel's Build Output API layout, with the server bundled into one Node
+  function that needs no `node_modules` [D-0017].

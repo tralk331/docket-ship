@@ -92,6 +92,29 @@ callback URL `{origin}/auth/callback` (add `http://localhost:3000/auth/callback`
 for development), expiring user tokens, and no webhook. Set the variables in
 `.env.example`'s demo block.
 
+### Deploying the demo on Vercel
+
+Vercel runs `npm run vercel-build`: the normal build (which first installs
+Rust and `wasm-bindgen` and builds the core, D-0020), then
+`scripts/vercel-output.mjs`, which writes Vercel's Build Output API layout to
+`.vercel/output`. That holds `dist/client` as static files and one Node
+function: `dist/server` bundled with rolldown into
+`functions/index.func`, about 3 MB with no `node_modules`. The function
+trusts Vercel's `x-forwarded-proto`, so the site's origin is `https://`
+without setting `PUBLIC_URL`.
+
+In the Vercel project:
+
+- **Root Directory:** `docket-ship-dashboard`, with "Include files outside
+  the root directory in the Build Step" on, since the build compiles `../cli`.
+- **Framework Preset:** Other; leave the build and output settings empty.
+- **Node.js version:** the function runs on the version the build uses.
+- **Environment variables:** `DASHBOARD_SOURCE=github`, `GH_APP_CLIENT_ID`,
+  `GH_APP_CLIENT_SECRET`, `GH_APP_SLUG` and `SESSION_SECRET`. Set
+  `PUBLIC_URL` only to pin one domain.
+- **The GitHub App:** add `https://<domain>/auth/callback` to its callback
+  URLs.
+
 ## Views
 
 | Route | Shows |
@@ -111,6 +134,7 @@ for development), expiring user tokens, and no webhook. Set the variables in
 | `npm run build:wasm` | Builds the core into `src/server/wasm/` (run by `dev`, `build` and `test`) |
 | `npm run dev` | Dev server with SSR on http://localhost:3000 |
 | `npm run build` | Client assets to `dist/client`, handler and Node server to `dist/server` |
+| `npm run vercel-build` | `build`, then Vercel's output in `.vercel/output` (see above) |
 | `npm start` | Runs the production build (`dist/server/node.js`) |
 | `npm test` | Vitest: `client` (jsdom, `src/**/*.test.{ts,tsx}` outside `src/server`) and `server` (node, `src/server/**/*.test.ts`) |
 | `npm run lint` | oxlint with the Solid rules |
@@ -129,3 +153,4 @@ for development), expiring user tokens, and no webhook. Set the variables in
 | `src/middleware.ts` | Server middleware chain: the demo's session, then API routes |
 | `src/server-config.ts` | Registers the router as the single-flight collector for server functions |
 | `env.ts` | Typed, validated environment variables |
+| `scripts/` | `build-wasm.mjs` builds the core into `src/server/wasm/`; `vercel-output.mjs` writes Vercel's output |
