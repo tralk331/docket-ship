@@ -1,4 +1,4 @@
-<!-- docket-ship-conventions v2 -->
+<!-- docket-ship-conventions v3 -->
 # Docs conventions (docket-ship)
 
 Project docs come in three kinds. Each kind holds one sort of information, and
@@ -32,7 +32,10 @@ need to open what is relevant.
 5. **Specs don't reference tickets.** Tickets point at specs. The index shows
    each spec's open tickets, worked out from the files, so that list is never
    stale.
-6. **Get IDs from `docket-ship new`**, and after editing, run `docket-ship check`. The
+6. **Coding rules that apply to the whole project** ("no `any`", "forms use
+   one form library") stay in `CLAUDE.md` / `AGENTS.md`, not in specs. A rule
+   whose reasoning is worth keeping can cite a decision by id.
+7. **Get IDs from `docket-ship new`**, and after editing, run `docket-ship check`. The
    check rebuilds nothing; it reports problems. `docket-ship index` regenerates
    `docs/INDEX.md`, which is never edited by hand.
 
@@ -62,14 +65,20 @@ id: D-0014
 type: decision
 title: Order flow v1 takes no payments
 status: accepted          # proposed | accepted | rejected | superseded
-date: 2026-11-12
+date: 2026-11-12          # when it was made: YYYY-MM-DD, YYYY-MM, YYYY, or empty if unknown
 summary: One line.
 affects: [orders]         # spec ids this decision shapes
 supersedes: []            # decisions this replaces
 superseded_by:            # set only by `docket-ship supersede`
 tickets: []               # optional: the work it creates
+recorded: 2026-12-03      # optional: the day it was written down, if later than date
 ---
 ```
+
+`date` is when the decision was made, only as precise as you know it. When
+you write down a decision made earlier, such as while migrating old docs,
+give its real date at the precision you know (`2026-09`, or empty) and set
+`recorded` to today. Never put the day you wrote it in `date`.
 
 The body has three sections, `## Context`, `## Decision` and `## Consequences`,
 and should usually stay under 40 lines.
@@ -114,7 +123,9 @@ These docs are read by agents as much as by people, so tokens count.
   with `<!-- docket-ship:ignore -->`.
 - An id in backticks (`` `D-0042` ``) is an example, not a citation, and isn't
   checked. Code comments cite decisions by id ("decision D-0014"), never by
-  section number.
+  section number. When `code` is set, the checker reads ids and `docs/` paths
+  in code comments too: they must exist, and citing a superseded decision
+  warns.
 
 ## Commands
 

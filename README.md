@@ -63,7 +63,8 @@ In GitHub Actions, pin the version you use:
 ```yaml
 - name: Check the docs
   run: |
-    curl -fsSL -o docket-ship \n      https://github.com/tralk331/docket-ship/releases/download/v0.4.0/docket-ship-linux-x64
+    curl -fsSL -o docket-ship \
+      https://github.com/tralk331/docket-ship/releases/download/v0.5.0/docket-ship-linux-x64
     chmod +x docket-ship
     ./docket-ship check            # add --strict to fail on warnings too
 ```
