@@ -25,6 +25,9 @@ across all of the team's projects.
   checkout's root that refuse any path outside it, or a downloaded repo held
   in memory. It needs no Python and starts no process, so it runs on
   serverless hosts such as Vercel [D-0017].
+- Its build compiles that module from `cli/` with `cargo` and `wasm-bindgen`,
+  whose version must match `cli/Cargo.lock`, into a git-ignored folder; on
+  Vercel the build first installs Rust and that `wasm-bindgen` [D-0020].
 - It never writes to a repo and has no ticket storage of its own. Every change
   to a doc happens in the repo.
 

@@ -1,17 +1,16 @@
-// Unpacks a GitHub tarball (.tar.gz) into a folder. Only regular files and
-// folders are written, and only inside that folder: links, devices and paths
-// that climb out are skipped, because the repo is the visitor's and the
-// export then reads it on this server. Server-only.
+// Unpacks a GitHub tarball (.tar.gz) in memory, for the export to read
+// (D-0017); nothing is written to disk. Only regular files are kept, by their
+// path below the archive's top folder: links, devices and paths that climb
+// out are skipped, because the repo is the visitor's. Folders follow from the
+// files' paths (git keeps no empty ones). Server-only.
 import 'server-only';
 
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 export interface TarLimits {
   /** Largest unpacked archive, in bytes. */
   maxBytes: number;
-  /** Most files written. */
+  /** Most files kept. */
   maxFiles: number;
 }
 
@@ -64,8 +63,8 @@ export function safeRelative(name: string): string | null {
   return parts.join('/');
 }
 
-/** Unpacks `gz` into `dest`, which must exist. Returns the number of files written. */
-export async function extractTarGz(gz: Buffer, dest: string, limits: TarLimits = DEFAULT_LIMITS): Promise<number> {
+/** The archive's regular files, by path relative to the repo root. */
+export function unpackTarGz(gz: Buffer, limits: TarLimits = DEFAULT_LIMITS): Map<string, Buffer> {
   let tar: Buffer;
   try {
     tar = gunzipSync(gz, { maxOutputLength: limits.maxBytes });
@@ -74,8 +73,7 @@ export async function extractTarGz(gz: Buffer, dest: string, limits: TarLimits =
     throw new TarError(code === 'ERR_BUFFER_TOO_LARGE' ? 'The repository is too large to read.' : 'The archive is not valid gzip.');
   }
 
-  const root = path.resolve(dest);
-  let files = 0;
+  const files = new Map<string, Buffer>();
   let at = 0;
   let longName: string | null = null;
   let pax: Record<string, string> = {};
@@ -105,19 +103,11 @@ export async function extractTarGz(gz: Buffer, dest: string, limits: TarLimits =
     pax = {};
     longName = null;
 
-    if (type !== '0' && type !== '\0' && type !== '5') continue; // links, devices, fifos
+    if (type !== '0' && type !== '\0') continue; // folders, links, devices, fifos
     const rel = safeRelative(name);
     if (!rel) continue;
-    const target = path.resolve(root, rel);
-    if (target !== root && !target.startsWith(root + path.sep)) continue;
-
-    if (type === '5') {
-      await mkdir(target, { recursive: true });
-      continue;
-    }
-    if (++files > limits.maxFiles) throw new TarError('The repository has too many files to read.');
-    await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, data, { mode: 0o644 });
+    files.set(rel, data);
+    if (files.size > limits.maxFiles) throw new TarError('The repository has too many files to read.');
   }
   return files;
 }

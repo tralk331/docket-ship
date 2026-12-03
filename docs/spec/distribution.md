@@ -59,7 +59,7 @@ workflow commits the same file to `main` as `cli/bin/checksums.sha256` for
 the plugin to verify against. With a `CARGO_REGISTRY_TOKEN` secret set, it
 then publishes `docket-ship-core` and `docket-ship` to crates.io, so
 `cargo install docket-ship` builds the same version; `docket-ship-wasm` is
-not published.
+not published, and the dashboard builds it from source [D-0020].
 
 ## In a project [D-0010] [D-0005]
 

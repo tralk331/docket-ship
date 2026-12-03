@@ -30,3 +30,6 @@ Thumbs.db
 # Dashboard config: local repo paths differ per machine (see dashboard.config.example.json)
 dashboard.config.json
 .impeccable
+
+# The core built to WebAssembly by scripts/build-wasm.mjs (D-0020)
+src/server/wasm/

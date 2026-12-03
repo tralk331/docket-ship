@@ -29,6 +29,7 @@
 - [D-0017](decisions/D-0017-the-dashboard-runs-the-export-as-the-rust-core.md) · accepted · 2026-12-03 — The dashboard runs the export as the Rust core compiled to WebAssembly · affects: dashboard, export
 - [D-0018](decisions/D-0018-the-plugin-downloads-its-pinned-docket-ship-binary.md) · accepted · 2026-12-03 — The plugin downloads its pinned docket-ship binary on first use · affects: plugin
 - [D-0019](decisions/D-0019-the-rust-core-uses-four-dependencies-a-synchronous.md) · accepted · 2026-12-03 — The Rust core uses four dependencies, a synchronous file interface and the Python tool's exact output · affects: distribution
+- [D-0020](decisions/D-0020-the-dashboard-builds-the-webassembly-module-from.md) · accepted · 2026-12-03 — The dashboard builds the WebAssembly module from source in its own build · affects: dashboard, distribution
 
 Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0003](decisions/D-0003-write-the-tool-as-one-stdlib-only-python-file.md) → D-0016, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
 
@@ -36,6 +37,7 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 
 - [T-0016](work/T-0016-let-demo-visitors-connect-repos-through-the-github.md) · doing · Let demo visitors connect repos through the GitHub App · specs: dashboard · blocked by: T-0011
 - [T-0019](work/T-0019-release-prebuilt-binaries-and-switch-the-plugin-to.md) · doing · Release prebuilt binaries and switch the plugin to them · specs: distribution, plugin · blocked by: T-0018
+- [T-0020](work/T-0020-run-the-dashboard-s-export-through-the-core-s.md) · doing · Run the dashboard's export through the core's WebAssembly build · specs: dashboard, export · blocked by: T-0018
 - [T-0003](work/T-0003-warn-when-an-accepted-decision-is-edited.md) · open · Warn when an accepted decision is edited · specs: checks
 - [T-0005](work/T-0005-support-decisions-migrated-without-a-known-date.md) · open · Support decisions migrated without a known date · specs: checks
 - [T-0006](work/T-0006-check-references-from-code-into-docs.md) · open · Check references from code into docs · specs: checks
@@ -44,7 +46,6 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
 - [T-0017](work/T-0017-keep-the-export-inside-the-project-root-for.md) · open · Keep the export inside the project root for untrusted repos · #security · specs: checks, dashboard · blocked by: T-0018
-- [T-0020](work/T-0020-run-the-dashboard-s-export-through-the-core-s.md) · open · Run the dashboard's export through the core's WebAssembly build · specs: dashboard, export · blocked by: T-0018
 
 9 closed (`docket-ship list tickets --status done`).
 

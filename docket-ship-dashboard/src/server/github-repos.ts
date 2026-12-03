@@ -6,14 +6,11 @@
 import 'server-only';
 
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 
+import { ExportError, exportFiles, memorySource } from './export-core';
 import type { ChosenRepo } from './github-app';
-import { ExportError, runExport } from './export-cli';
 import type { ExportResult } from './sheet';
-import { extractTarGz } from './tar';
+import { unpackTarGz } from './tar';
 
 const API = 'https://api.github.com';
 const MAX_TARBALL = 64 * 1024 * 1024;
@@ -199,17 +196,13 @@ async function download(token: string, r: ChosenRepo, sha: string): Promise<Buff
 
 async function exportCommit(token: string, r: ChosenRepo, sha: string): Promise<CachedExport> {
   const gz = await download(token, r, sha);
-  const dir = await mkdtemp(path.join(tmpdir(), 'docket-ship-'));
+  // Held in memory and handed to the core; nothing is written to disk (D-0017).
+  const files = unpackTarGz(gz);
   try {
-    await extractTarGz(gz, dir);
-    try {
-      return { data: await runExport(dir, { exact: true }), readAt: new Date(), failure: null };
-    } catch (err) {
-      if (err instanceof ExportError) return { data: null, readAt: new Date(), failure: err.message };
-      throw err;
-    }
-  } finally {
-    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    return { data: exportFiles(memorySource(files)), readAt: new Date(), failure: null };
+  } catch (err) {
+    if (err instanceof ExportError) return { data: null, readAt: new Date(), failure: err.message };
+    throw err;
   }
 }
 

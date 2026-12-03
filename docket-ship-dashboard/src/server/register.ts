@@ -1,4 +1,4 @@
-// Reads every repo through the CLI's JSON export (D-0011). The dashboard
+// Reads every repo through the core's export (D-0011, D-0017). The dashboard
 // never writes to a repo (D-0010). Two sources:
 //
 // - `config`: the local checkouts listed in DASHBOARD_CONFIG, re-read at most
@@ -18,7 +18,7 @@ import { env } from 'virtual:solid-env/server';
 
 import type { Access, Connect, Overview, Register, Repo, Sheet } from '../lib/overview-types';
 import { normalizeDocs, type RawDoc } from './docs';
-import { runExport } from './export-cli';
+import { exportCheckout } from './export-core';
 import { appSettings, installUrl, MAX_REPOS, sessionOf, type ChosenRepo, type Session } from './github-app';
 import { exportAt, GitHubError, headCommit, installedRepos, PROVEN_FOR_MS } from './github-repos';
 import { buildSheet, type ExportResult } from './sheet';
@@ -106,7 +106,7 @@ async function readRepo(name: string, dir: string): Promise<void> {
   try {
     const folder = await stat(dir).catch(() => null);
     if (!folder?.isDirectory()) throw new Error(`There is no folder at ${dir}.`);
-    const data = await runExport(dir);
+    const data = exportCheckout(dir);
     const [branch, commit] = await Promise.all([
       git(dir, ['rev-parse', '--abbrev-ref', 'HEAD']),
       git(dir, ['log', '-1', '--format=%h']),

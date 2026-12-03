@@ -1,10 +1,7 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { extractTarGz, safeRelative, TarError } from './tar';
+import { safeRelative, TarError, unpackTarGz } from './tar';
 
 // A minimal ustar writer for building test archives.
 function header(name: string, size: number, type: string, linkname = ''): Buffer {
@@ -44,44 +41,28 @@ function pax(records: Record<string, string>): Buffer {
 
 const archive = (...entries: Buffer[]) => gzipSync(Buffer.concat([...entries, Buffer.alloc(1024)]));
 
-async function listAll(dir: string, prefix = ''): Promise<string[]> {
-  const out: string[] = [];
-  for (const e of await readdir(dir, { withFileTypes: true })) {
-    const rel = prefix ? `${prefix}/${e.name}` : e.name;
-    if (e.isDirectory()) out.push(...(await listAll(path.join(dir, e.name), rel)));
-    else out.push(rel);
-  }
-  return out.sort();
-}
+const names = (files: Map<string, Buffer>) => [...files.keys()].sort();
 
-let dir: string;
-beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), 'tar-test-'));
-});
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
-
-describe('extractTarGz', () => {
-  it('writes files below the top folder', async () => {
+describe('unpackTarGz', () => {
+  it('keeps files below the top folder', () => {
     const gz = archive(
       entry('pax_global_header', '52 comment=0123456789abcdef0123456789abcdef01234567\n', 'g'),
       entry('org-repo-abc123/', '', '5'),
       entry('org-repo-abc123/docket-ship.cfg', 'docs: docs\n'),
       entry('org-repo-abc123/docs/spec/a.md', '# A\n'),
     );
-    expect(await extractTarGz(gz, dir)).toBe(2);
-    expect(await listAll(dir)).toEqual(['docket-ship.cfg', 'docs/spec/a.md']);
-    expect(await readFile(path.join(dir, 'docs/spec/a.md'), 'utf8')).toBe('# A\n');
+    const files = unpackTarGz(gz);
+    expect(names(files)).toEqual(['docket-ship.cfg', 'docs/spec/a.md']);
+    expect(files.get('docs/spec/a.md')!.toString('utf8')).toBe('# A\n');
   });
 
-  it('takes long names from pax headers', async () => {
+  it('takes long names from pax headers', () => {
     const long = `org-repo-abc/${'d'.repeat(120)}/file.md`;
-    await extractTarGz(archive(pax({ path: long }), entry('ignored-short-name', 'x')), dir);
-    expect(await listAll(dir)).toEqual([`${'d'.repeat(120)}/file.md`]);
+    const files = unpackTarGz(archive(pax({ path: long }), entry('ignored-short-name', 'x')));
+    expect(names(files)).toEqual([`${'d'.repeat(120)}/file.md`]);
   });
 
-  it('skips links and paths that leave the folder', async () => {
+  it('skips links and paths that leave the folder', () => {
     const gz = archive(
       entry('top/link.md', '', '2', '/etc/passwd'),
       entry('top/hard.md', '', '1', 'top/../../outside'),
@@ -90,22 +71,21 @@ describe('extractTarGz', () => {
       entry('top/c:/drive.md', 'no'),
       entry('top/ok.md', 'yes'),
     );
-    await extractTarGz(gz, dir);
-    expect(await listAll(dir)).toEqual(['ok.md']);
+    expect(names(unpackTarGz(gz))).toEqual(['ok.md']);
   });
 
-  it('stops at the file limit', async () => {
+  it('stops at the file limit', () => {
     const gz = archive(entry('t/a', '1'), entry('t/b', '2'), entry('t/c', '3'));
-    await expect(extractTarGz(gz, dir, { maxBytes: 1 << 20, maxFiles: 2 })).rejects.toThrow(TarError);
+    expect(() => unpackTarGz(gz, { maxBytes: 1 << 20, maxFiles: 2 })).toThrow(TarError);
   });
 
-  it('refuses an archive that unpacks too large', async () => {
+  it('refuses an archive that unpacks too large', () => {
     const gz = archive(entry('t/big', 'x'.repeat(10_000)));
-    await expect(extractTarGz(gz, dir, { maxBytes: 4096, maxFiles: 10 })).rejects.toThrow('too large');
+    expect(() => unpackTarGz(gz, { maxBytes: 4096, maxFiles: 10 })).toThrow('too large');
   });
 
-  it('refuses data that is not gzip', async () => {
-    await expect(extractTarGz(Buffer.from('plain'), dir)).rejects.toThrow(TarError);
+  it('refuses data that is not gzip', () => {
+    expect(() => unpackTarGz(Buffer.from('plain'))).toThrow(TarError);
   });
 });
 

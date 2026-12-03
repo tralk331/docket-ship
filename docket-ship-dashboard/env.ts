@@ -15,9 +15,6 @@ export default {
     // The repos to show (see dashboard.config.example.json), relative to the
     // directory the server starts in.
     DASHBOARD_CONFIG: v.optional(path, 'dashboard.config.json'),
-    // The docket-ship binary, whose `export --json` is the only way the
-    // dashboard reads a repo (D-0011): a path, or a name found on PATH.
-    DOCKET_SHIP_BIN: v.optional(path, 'docket-ship'),
 
     // Where the repo list comes from: `config` reads DASHBOARD_CONFIG's local
     // checkouts; `github` lets each visitor sign in with the GitHub App and

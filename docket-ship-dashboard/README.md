@@ -10,10 +10,20 @@ before writing Solid code: 2.0 differs from 1.x and from React.
 
 ## Setup
 
+The server exports each repo with the docket-ship core compiled to
+WebAssembly (D-0017), built from `../cli` by `npm run build:wasm`, which
+`dev`, `build` and `test` run first (D-0020). It needs Rust with the wasm
+target and the `wasm-bindgen` CLI of the version `cli/Cargo.lock` pins:
+
 ```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130   # the script says if this differs
 npm install
 cp .env.example .env   # optional: every variable has a default (see env.ts)
 ```
+
+The output, `src/server/wasm/`, is git-ignored. On Vercel the script
+installs Rust and downloads `wasm-bindgen` itself.
 
 ## Configure
 
@@ -41,12 +51,11 @@ link each doc page to its file on the repo's web host ("View file"):
   `https://dev.azure.com/org/project/_git/repo?path=/{path}&version=GB{branch}`.
 
 For each repo the
-server runs `docket-ship export --json` (D-0011) and keeps the result in
-memory, re-reading at most every `refreshMinutes`. It never writes to a repo
-and does not pull yet (T-0011). Environment overrides, all optional:
-`DASHBOARD_CONFIG` and `DOCKET_SHIP_BIN` (default `docket-ship` on `PATH`; in
-this repo, `cargo build --release` in `cli/` and point it at
-`../cli/target/release/docket-ship`).
+server exports the project (D-0011) at the nearest folder at or above `path`
+holding `docket-ship.cfg`, reading only files inside that folder, and keeps
+the result in memory, re-reading at most every `refreshMinutes`. It never
+writes to a repo and does not pull yet (T-0011). The config file's location
+can be overridden with `DASHBOARD_CONFIG`.
 
 The revision clouds mark what changed since this browser's last visit
 (kept in local storage; the dashboard has no accounts). On a first visit
@@ -66,8 +75,8 @@ visitor on the server:
 - On each read the server asks GitHub for the branch's commit with the
   visitor's token (`src/server/github-repos.ts`). That proves access; then
   the export cached for that commit is served, or the repo's tarball at that
-  commit is unpacked into a temporary folder (`src/server/tar.ts` writes only
-  regular files, never outside it), exported and deleted.
+  commit is unpacked in memory (`src/server/tar.ts` keeps only regular files
+  below the archive's top folder) and exported; nothing is written to disk.
 - Signing out revokes the token at GitHub and clears the cookie.
 
 | Route | Does |
@@ -99,6 +108,7 @@ for development), expiring user tokens, and no webhook. Set the variables in
 
 | Command | Does |
 | ------- | ---- |
+| `npm run build:wasm` | Builds the core into `src/server/wasm/` (run by `dev`, `build` and `test`) |
 | `npm run dev` | Dev server with SSR on http://localhost:3000 |
 | `npm run build` | Client assets to `dist/client`, handler and Node server to `dist/server` |
 | `npm start` | Runs the production build (`dist/server/node.js`) |
@@ -114,7 +124,7 @@ for development), expiring user tokens, and no webhook. Set the variables in
 | `src/router.ts` | The router instance, built from `src/routes` |
 | `src/routes/` | Pages, one per view above, and `[...404].tsx` the catch-all; `GET`/`POST` exports make API routes |
 | `src/components/` | The register's shared parts (`parts.tsx`), the overview's sheet, ticket rows, filters, masthead and revision delta |
-| `src/server/` | Server-only: reading repos (`register.ts`) through the export (`export-cli.ts`), turning an export into a sheet (`sheet.ts`) and into docs (`docs.ts`); the demo's GitHub App sign-in (`github-app.ts`), repo reads (`github-repos.ts`) and tarball unpacking (`tar.ts`) |
+| `src/server/` | Server-only: reading repos (`register.ts`) through the core's export (`export-core.ts`, over `wasm/`, which `scripts/build-wasm.mjs` generates), turning an export into a sheet (`sheet.ts`) and into docs (`docs.ts`); the demo's GitHub App sign-in (`github-app.ts`), repo reads (`github-repos.ts`) and tarball unpacking (`tar.ts`) |
 | `src/lib/` | The server functions (`register.ts`), view-model types, derivations shared by the views (`model.ts`), hrefs (`links.ts`) and the since-last-visit diff (`changes.ts`, `use-changes.ts`) |
 | `src/middleware.ts` | Server middleware chain: the demo's session, then API routes |
 | `src/server-config.ts` | Registers the router as the single-flight collector for server functions |

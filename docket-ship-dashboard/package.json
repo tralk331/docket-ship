@@ -5,10 +5,14 @@
   "description": "Self-hosted, read-only team dashboard for docket-ship projects",
   "type": "module",
   "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "predev": "npm run build:wasm",
     "dev": "vite",
+    "prebuild": "npm run build:wasm",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env dist/server/node.js",
     "serve": "vite preview",
+    "pretest": "npm run build:wasm",
     "test": "vitest",
     "lint": "oxlint src"
   },
