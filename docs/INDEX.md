@@ -32,17 +32,17 @@
 - [D-0020](decisions/D-0020-the-dashboard-builds-the-webassembly-module-from.md) · accepted · 2026-12-03 — The dashboard builds the WebAssembly module from source in its own build · affects: dashboard, distribution
 - [D-0021](decisions/D-0021-the-self-hosted-dashboard-reads-local-checkouts-as.md) · accepted · 2026-12-03 — The self-hosted dashboard reads local checkouts as they are and never pulls · affects: dashboard
 - [D-0022](decisions/D-0022-a-decision-s-date-is-when-it-was-made-as-precise.md) · accepted · 2026-12-03 — A decision's date is when it was made, as precise as known, with an optional recorded date · affects: checks
+- [D-0023](decisions/D-0023-project-wide-coding-rules-stay-in-the-agent-file.md) · accepted · 2026-12-03 — Project-wide coding rules stay in the agent file, not in docs · affects: distribution, plugin
 
 Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0003](decisions/D-0003-write-the-tool-as-one-stdlib-only-python-file.md) → D-0016, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
 
 ## Open tickets
 
 - [T-0019](work/T-0019-release-prebuilt-binaries-and-switch-the-plugin-to.md) · doing · Release prebuilt binaries and switch the plugin to them · specs: distribution, plugin · blocked by: T-0018
-- [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
 
-16 closed (`docket-ship list tickets --status done`).
+17 closed (`docket-ship list tickets --status done`).
 
 ## Labels
 

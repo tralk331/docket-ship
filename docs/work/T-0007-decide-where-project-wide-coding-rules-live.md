@@ -2,10 +2,10 @@
 id: T-0007
 type: ticket
 title: Decide where project-wide coding rules live
-status: open
+status: done
 summary: Rules such as "no any" or "forms use TanStack Form" fit neither a spec nor a decision.
 specs: []
-decisions: []
+decisions: [D-0023]
 blocked_by: []
 ---
 
@@ -20,3 +20,8 @@ blocked_by: []
 
 Seen in the taskwyre-web pilot: CLAUDE.md's Conventions section holds about a
 dozen rules, each with its rationale. They were left where they are.
+
+## Outcome
+
+D-0023: coding rules stay in `CLAUDE.md` / `AGENTS.md`. CONVENTIONS.md (rule
+6) and the docs-migrate skill say so.

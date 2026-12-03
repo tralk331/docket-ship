@@ -32,7 +32,10 @@ need to open what is relevant.
 5. **Specs don't reference tickets.** Tickets point at specs. The index shows
    each spec's open tickets, worked out from the files, so that list is never
    stale.
-6. **Get IDs from `docket-ship new`**, and after editing, run `docket-ship check`. The
+6. **Coding rules that apply to the whole project** ("no `any`", "forms use
+   one form library") stay in `CLAUDE.md` / `AGENTS.md`, not in specs. A rule
+   whose reasoning is worth keeping can cite a decision by id.
+7. **Get IDs from `docket-ship new`**, and after editing, run `docket-ship check`. The
    check rebuilds nothing; it reports problems. `docket-ship index` regenerates
    `docs/INDEX.md`, which is never edited by hand.
 

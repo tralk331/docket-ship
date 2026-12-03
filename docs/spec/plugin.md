@@ -31,7 +31,7 @@ is not ready, the skill says so instead of editing docs by hand.
 | `decide` | Writes a decision, supersedes the old one if needed, and updates every affected spec in the same change, citing the new id |
 | `ticket` | Opens, starts, closes, drops, assigns or lists tickets. Closing checks "Done when" against the code and the spec against the implementation. Before using a name the `people` list lacks, it offers to add the name there; it reuses labels from the index over new ones [D-0014] |
 | `docs-audit` | Compares each spec's claims with the code and reports drift by kind of fix; changes no code |
-| `docs-migrate` | Turns existing docs into specs, decisions and tickets, confirming the plan first, writing decisions in bulk and fixing references from code |
+| `docs-migrate` | Turns existing docs into specs, decisions and tickets, confirming the plan first, writing decisions in bulk and fixing references from code; coding rules stay in the agent file [D-0023] |
 
 ## The binary [D-0018]
 

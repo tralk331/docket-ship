@@ -26,6 +26,9 @@ Work on a branch, and have the user confirm the plan before writing files.
      on", deferred features, missing tests → **tickets**.
    - history ("previously", "first draft", "rename completed") → drop it, or
      put it in a decision's Context.
+   - project-wide coding rules ("no `any`", "forms use X") → leave them in, or
+     move them to, `CLAUDE.md` / `AGENTS.md`. A rule's rationale can become a
+     decision that the rule cites by id.
 3. **Show the plan**: specs by name, decisions by title, tickets by title, and
    anything you can't place. Wait for the user's go-ahead.
 4. **Set up:** run `ds init`, then set `code:` in `docket-ship.cfg` to the

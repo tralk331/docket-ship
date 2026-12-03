@@ -74,7 +74,8 @@ which stays their only home. `docket-ship init` sets up:
 | `docs/spec/`, `docs/decisions/`, `docs/work/` | The three kinds of doc |
 
 The project's `AGENTS.md` or `CLAUDE.md` gets a short section pointing at
-`docs/CONVENTIONS.md` and `docs/INDEX.md`. `init` prints that section.
+`docs/CONVENTIONS.md` and `docs/INDEX.md`. `init` prints that section. The
+project's coding rules stay in that file, outside the docs [D-0023].
 
 ## As a Claude Code plugin [D-0012]
 
