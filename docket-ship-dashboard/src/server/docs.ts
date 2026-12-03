@@ -53,6 +53,8 @@ export function normalizeDocs(repo: string, raw: RawDoc[], link: FileLink, now: 
         summary: text(d.summary),
         date,
         dateLabel: d.type === 'decision' ? formatDecisionDate(date, now) : null,
+        recorded: text(d.recorded),
+        recordedLabel: d.type === 'decision' && text(d.recorded) ? formatDecisionDate(text(d.recorded), now) : null,
         supersedes: list(d.supersedes),
         supersededBy: text(d.superseded_by),
         affects: list(d.affects),

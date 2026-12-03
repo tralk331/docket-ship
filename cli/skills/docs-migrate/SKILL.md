@@ -32,8 +32,12 @@ Work on a branch, and have the user confirm the plan before writing files.
    source folders (and message catalogs, if code names live there).
 5. **Write decisions in bulk.** With dozens of files, write a short generator
    script in a scratch folder that emits the header format, rather than calling
-   `ds new` once per file. Number them `D-0001…` in a sensible order. Their
-   real dates are usually unknown: use today's date, and say so in the report.
+   `ds new` once per file. Number them `D-0001…` in a sensible order. Give
+   `date:` the day the decision was made, only as precisely as the sources
+   show it (`2026-09-14`, `2026-09`, `2026`), from the old doc, its git
+   history (`git log --follow --format=%as -- <file>`) or the text; leave it
+   empty when nothing says. Set `recorded:` to today on every one. Never put
+   today in `date:`, and say in the report which dates were guessed.
 6. **Write the specs.** Keep facts, drop status and rationale, and cite the
    decision behind each choice: `... [D-NNNN]`. Every spec needs a header and a
    one-line summary.

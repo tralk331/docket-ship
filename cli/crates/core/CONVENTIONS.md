@@ -1,4 +1,4 @@
-<!-- docket-ship-conventions v2 -->
+<!-- docket-ship-conventions v3 -->
 # Docs conventions (docket-ship)
 
 Project docs come in three kinds. Each kind holds one sort of information, and
@@ -62,14 +62,20 @@ id: D-0014
 type: decision
 title: Order flow v1 takes no payments
 status: accepted          # proposed | accepted | rejected | superseded
-date: 2026-11-12
+date: 2026-11-12          # when it was made: YYYY-MM-DD, YYYY-MM, YYYY, or empty if unknown
 summary: One line.
 affects: [orders]         # spec ids this decision shapes
 supersedes: []            # decisions this replaces
 superseded_by:            # set only by `docket-ship supersede`
 tickets: []               # optional: the work it creates
+recorded: 2026-12-03      # optional: the day it was written down, if later than date
 ---
 ```
+
+`date` is when the decision was made, only as precise as you know it. When
+you write down a decision made earlier, such as while migrating old docs,
+give its real date at the precision you know (`2026-09`, or empty) and set
+`recorded` to today. Never put the day you wrote it in `date`.
 
 The body has three sections, `## Context`, `## Decision` and `## Consequences`,
 and should usually stay under 40 lines.

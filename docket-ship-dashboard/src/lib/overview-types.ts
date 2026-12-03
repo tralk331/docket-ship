@@ -93,9 +93,12 @@ export interface Doc {
   title: string;
   status: string;
   summary: string | null;
-  /** Decisions: the decision date (YYYY-MM-DD) and its display label. */
+  /** Decisions: when it was made (YYYY-MM-DD, YYYY-MM or YYYY) and its display label. */
   date: string | null;
   dateLabel: string | null;
+  /** Decisions: the day it was written down, when later than `date` (D-0022), and its label. */
+  recorded: string | null;
+  recordedLabel: string | null;
   supersedes: string[];
   supersededBy: string | null;
   /** Decisions: the specs they affect. */

@@ -217,6 +217,7 @@ function DocBody(props: { repo: Repo; doc: Doc }) {
             </Show>
             <Show when={d().type === 'decision'}>
               <Cell label="Date">{d().dateLabel ?? d().date ?? '–'}</Cell>
+              <Show when={d().recordedLabel}>{(label) => <Cell label="Recorded">{label()}</Cell>}</Show>
               <Cell label="Superseded by">
                 <Show when={d().supersededBy} fallback="–">
                   {(by) => <DocLink repo={d().repo} id={by()} exists={has(by())} class="text-[0.8125rem]" />}

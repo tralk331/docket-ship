@@ -28,6 +28,8 @@ function doc(id: string, extra: Partial<Doc> = {}): Doc {
     summary: null,
     date: null,
     dateLabel: null,
+    recorded: null,
+    recordedLabel: null,
     supersedes: [],
     supersededBy: null,
     affects: [],

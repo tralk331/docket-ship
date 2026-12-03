@@ -62,7 +62,11 @@ pub fn render_index(p: &Project) -> String {
     for d in &live {
         let affects = d.list("affects");
         let tail = if affects.is_empty() { String::new() } else { format!(" · affects: {}", affects.join(", ")) };
-        out.push(format!("- {} · {} · {} — {}{}", link(d), d.status(), d.text("date"), d.text("title"), tail));
+        let date = match d.text("date") {
+            "" => "undated",
+            date => date,
+        };
+        out.push(format!("- {} · {} · {} — {}{}", link(d), d.status(), date, d.text("title"), tail));
     }
     if live.is_empty() {
         out.push("_None._".into());

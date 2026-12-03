@@ -360,7 +360,7 @@ fn export_clean_project() {
     let (code, data) = c.export();
     assert_eq!(code, 0);
     assert_eq!(data["format"], 1);
-    assert_eq!(data["conventions"], "v2");
+    assert_eq!(data["conventions"], "v3");
     assert_eq!(data["tool_version"], docket_ship_core::VERSION);
     assert_eq!(data["issues"], serde_json::json!([]));
     let docs = data["docs"].as_array().unwrap();
@@ -836,4 +836,73 @@ fn without_history_the_rule_is_skipped() {
     c.edit(DECISION_PATH, "## Context\n", "## Context\n\nA second thought.\n");
     let out = c.check().1;
     assert!(!out.contains("at the last commit"), "{out}");
+}
+
+// ── Decision dates (T-0005) ─────────────────────────────────────────────────
+
+/// A project whose one decision has the given `date`, plus `recorded` when set.
+fn dated(date: &str, recorded: Option<&str>) -> Case {
+    let c = Case::new();
+    c.spec("Orders. [D-0001]");
+    c.decision(1);
+    c.edit(DECISION_PATH, "date: 2026-11-12", format!("date: {date}").trim_end());
+    if let Some(recorded) = recorded {
+        c.edit(DECISION_PATH, "superseded_by:", &format!("recorded: {recorded}\nsuperseded_by:"));
+    }
+    c
+}
+
+#[test]
+fn date_may_be_a_day_a_month_a_year_or_empty() {
+    for date in ["2026-09-15", "2026-09", "2026", ""] {
+        let (code, out) = dated(date, Some("2026-11-12")).check();
+        assert_eq!(code, 0, "date {date:?}: {out}");
+        assert!(!out.contains("warning:"), "date {date:?}: {out}");
+    }
+}
+
+#[test]
+fn malformed_dates_are_errors() {
+    for date in ["2026-9", "2026-13", "2026-09-32", "Sept 2026", "26-09-15"] {
+        let out = dated(date, None).check().1;
+        assert!(
+            out.contains("error: date must be YYYY-MM-DD, YYYY-MM or YYYY, or empty when unknown"),
+            "{date}: {out}"
+        );
+    }
+    for recorded in ["2026-11", "2026", "12/11/2026"] {
+        let out = dated("2026-09", Some(recorded)).check().1;
+        assert!(out.contains("error: recorded must be YYYY-MM-DD"), "{recorded}: {out}");
+    }
+}
+
+#[test]
+fn date_cannot_fall_after_recorded() {
+    let out = dated("2026-12-01", Some("2026-11-12")).check().1;
+    assert!(out.contains("error: date 2026-12-01 is after recorded 2026-11-12"), "{out}");
+    let out = dated("2026-12", Some("2026-11-12")).check().1;
+    assert!(out.contains("error: date 2026-12 is after recorded 2026-11-12"), "{out}");
+    // The same month or year as recorded is not after it.
+    for date in ["2026-11", "2026", "2026-11-12"] {
+        assert_eq!(dated(date, Some("2026-11-12")).check().0, 0, "{date}");
+    }
+}
+
+#[test]
+fn index_shows_partial_and_missing_dates() {
+    let c = dated("2026-09", Some("2026-11-12"));
+    assert!(c.index().contains("· accepted · 2026-09 — Decision 1"));
+    let c = dated("", Some("2026-11-12"));
+    assert!(c.index().contains("· accepted · undated — Decision 1"));
+}
+
+#[test]
+fn export_passes_recorded_through() {
+    let (_, data) = dated("2026-09", Some("2026-11-12")).export();
+    let decision = data["docs"].as_array().unwrap().iter().find(|d| d["id"] == "D-0001").unwrap();
+    assert_eq!(decision["date"], "2026-09");
+    assert_eq!(decision["recorded"], "2026-11-12");
+    let (_, data) = dated("", None).export();
+    let decision = data["docs"].as_array().unwrap().iter().find(|d| d["id"] == "D-0001").unwrap();
+    assert!(decision["date"].is_null());
 }

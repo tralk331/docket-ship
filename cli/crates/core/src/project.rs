@@ -91,7 +91,7 @@ impl Kind {
     pub fn knows(self, key: &str) -> bool {
         let optional: &[&str] = match self {
             Kind::Spec => &[],
-            Kind::Decision => &["affects", "supersedes", "superseded_by", "tickets"],
+            Kind::Decision => &["affects", "supersedes", "superseded_by", "tickets", "recorded"],
             Kind::Ticket => &["specs", "decisions", "blocked_by", "assignee", "priority", "labels"],
         };
         self.required().contains(&key) || optional.contains(&key)

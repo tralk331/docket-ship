@@ -35,11 +35,12 @@ const FILTER_NAMES = ['project', 'status'] as const;
 const STATUSES = ['accepted', 'proposed', 'rejected', 'superseded'];
 const GRID = 'grid-cols-[5.25rem_minmax(0,1fr)] md:grid-cols-[5.25rem_minmax(0,1fr)_9rem_4.5rem]';
 
-/** "December 2026" from a YYYY-MM-DD date; the same on server and browser. */
+/** "December 2026" from a YYYY-MM-DD or YYYY-MM date, "2026" from a year; the same on server and browser. */
 function monthOf(date: string | null): string {
   if (!date) return 'Undated';
   const [y, m] = date.split('-').map(Number);
-  if (!y || !m) return 'Undated';
+  if (!y) return 'Undated';
+  if (!m) return String(y);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 

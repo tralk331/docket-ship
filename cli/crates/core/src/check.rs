@@ -8,7 +8,9 @@ use crate::files::History;
 use crate::header::Value;
 use crate::index::render_index;
 use crate::paths;
-use crate::patterns::{CAMEL, DATE, DOTTED, INLINE_CODE, LINK, NAME, PASCAL_WORDS, PATH_LIKE, SCHEME, cited};
+use crate::patterns::{
+    CAMEL, DATE, DOTTED, INLINE_CODE, LINK, NAME, PARTIAL_DATE, PASCAL_WORDS, PATH_LIKE, SCHEME, cited,
+};
 use crate::project::{
     BUNDLED_CONVENTIONS, CONFIG, CONVENTIONS, Doc, INDEX, Kind, LIST_KEYS, OPEN_TICKET, PRIORITIES, Project,
 };
@@ -157,7 +159,9 @@ fn check_header(p: &Project, index: usize, seen: &mut HashMap<String, usize>, is
     let doc = &p.docs[index];
     let (kind, meta) = (doc.kind, &doc.meta);
     for key in kind.required() {
-        if meta.get(key).is_none_or(|v| !v.is_truthy()) {
+        // A decision's date is required but may be empty when unknown (D-0022).
+        let may_be_empty = kind == Kind::Decision && *key == "date";
+        if meta.get(key).is_none_or(|v| !may_be_empty && !v.is_truthy()) {
             issues.error(&doc.path, 1, format!("missing required header '{key}'"));
         }
     }
@@ -212,9 +216,28 @@ fn check_header(p: &Project, index: usize, seen: &mut HashMap<String, usize>, is
     if !status.is_empty() && !kind.statuses().contains(&status) {
         issues.error(&doc.path, 1, format!("status '{status}' is not one of {}", kind.statuses().join(", ")));
     }
+    if kind == Kind::Decision {
+        check_dates(doc, issues);
+    }
+}
+
+/// A decision's `date` is when it was made, as precise as known, and its
+/// optional `recorded` the day it was written down (D-0022).
+fn check_dates(doc: &Doc, issues: &mut Issues) {
     let date = doc.text("date");
-    if kind == Kind::Decision && !date.is_empty() && !DATE.is_match(date) {
-        issues.error(&doc.path, 1, "date must be YYYY-MM-DD".to_string());
+    let recorded = doc.text("recorded");
+    let date_ok = date.is_empty() || PARTIAL_DATE.is_match(date);
+    if !date_ok {
+        issues.error(&doc.path, 1, "date must be YYYY-MM-DD, YYYY-MM or YYYY, or empty when unknown".to_string());
+    }
+    if recorded.is_empty() {
+        return;
+    }
+    if !DATE.is_match(recorded) {
+        issues.error(&doc.path, 1, "recorded must be YYYY-MM-DD".to_string());
+    } else if date_ok && date > &recorded[..date.len()] {
+        // Compared at the date's own precision: 2026-11 is not after 2026-11-12.
+        issues.error(&doc.path, 1, format!("date {date} is after recorded {recorded}"));
     }
 }
 

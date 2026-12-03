@@ -17,7 +17,10 @@ pattern!(TICKET_ID, r"^T-\d{4}$");
 // Labels and people names: lowercase, like a spec id, so case variants can't split them.
 pattern!(NAME, r"^[a-z0-9][a-z0-9-]*$");
 pattern!(CITE, r"\b([DT]-\d{4})\b");
-pattern!(DATE, r"^\d{4}-\d{2}-\d{2}$");
+// A day; `recorded` and, when known that precisely, `date` (D-0022).
+pattern!(DATE, r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$");
+// A decision's `date`: a day, a month or a year (D-0022).
+pattern!(PARTIAL_DATE, r"^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$");
 pattern!(HEADER_LINE, r"^([a-z_]+):(?:[\s\x1c-\x1f]+(.*))?$");
 pattern!(COMMENT, r"[\s\x1c-\x1f]+#");
 pattern!(LINK, r#"!?\[[^\]]*\]\(([^)\s\x1c-\x1f]+)(?:[\s\x1c-\x1f]+"[^"]*")?\)"#);

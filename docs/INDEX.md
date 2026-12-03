@@ -4,7 +4,7 @@
 
 ## Specs
 
-- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0005, T-0006
+- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0006
 - [dashboard](spec/dashboard.md) · draft · The team dashboard — A self-hosted, read-only web view of every project's specs, decisions and tickets, built from the CLI's JSON export of each repo. · open: T-0012
 - [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the Rust workspace (core library with the conventions, binary, WebAssembly build) and the plugin; tagged releases publish the binaries; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0019
 - [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
@@ -31,19 +31,19 @@
 - [D-0019](decisions/D-0019-the-rust-core-uses-four-dependencies-a-synchronous.md) · accepted · 2026-12-03 — The Rust core uses four dependencies, a synchronous file interface and the Python tool's exact output · affects: distribution
 - [D-0020](decisions/D-0020-the-dashboard-builds-the-webassembly-module-from.md) · accepted · 2026-12-03 — The dashboard builds the WebAssembly module from source in its own build · affects: dashboard, distribution
 - [D-0021](decisions/D-0021-the-self-hosted-dashboard-reads-local-checkouts-as.md) · accepted · 2026-12-03 — The self-hosted dashboard reads local checkouts as they are and never pulls · affects: dashboard
+- [D-0022](decisions/D-0022-a-decision-s-date-is-when-it-was-made-as-precise.md) · accepted · 2026-12-03 — A decision's date is when it was made, as precise as known, with an optional recorded date · affects: checks
 
 Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-project-repo.md) → D-0010, [D-0003](decisions/D-0003-write-the-tool-as-one-stdlib-only-python-file.md) → D-0016, [D-0007](decisions/D-0007-ship-the-claude-code-plugin-from-the-tool-s-own.md) → D-0012
 
 ## Open tickets
 
 - [T-0019](work/T-0019-release-prebuilt-binaries-and-switch-the-plugin-to.md) · doing · Release prebuilt binaries and switch the plugin to them · specs: distribution, plugin · blocked by: T-0018
-- [T-0005](work/T-0005-support-decisions-migrated-without-a-known-date.md) · open · Support decisions migrated without a known date · specs: checks
 - [T-0006](work/T-0006-check-references-from-code-into-docs.md) · open · Check references from code into docs · specs: checks
 - [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
 
-14 closed (`docket-ship list tickets --status done`).
+15 closed (`docket-ship list tickets --status done`).
 
 ## Labels
 

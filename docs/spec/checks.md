@@ -17,7 +17,8 @@ any error, or on any warning with `--strict`. Implemented in `check` in
 | Rule | Level |
 | ---- | ----- |
 | Header present, closed, and every line parses as `key: value` or `key: [a, b]` | error |
-| Required keys per type are present; status and `date` are valid | error |
+| Required keys per type are present (a decision's `date` may be empty); status is valid | error |
+| A decision's `date` is `YYYY-MM-DD`, `YYYY-MM`, `YYYY` or empty; `recorded`, when set, is `YYYY-MM-DD`, and `date` does not fall after it at its own precision [D-0022] | error |
 | `type` matches the folder; ids match the type's pattern; ids are unique | error |
 | A spec id equals its filename; a decision or ticket filename starts with its id | error |
 | Unknown header keys | warning |

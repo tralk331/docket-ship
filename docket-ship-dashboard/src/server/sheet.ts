@@ -15,7 +15,10 @@ export interface ExportDoc {
   type: 'spec' | 'decision' | 'ticket' | string;
   title?: string | null;
   status?: string | null;
+  /** When the decision was made: YYYY-MM-DD, YYYY-MM or YYYY (D-0022). */
   date?: string | null;
+  /** The day it was written down, when later than `date`. */
+  recorded?: string | null;
   supersedes?: string[] | null;
   blocked_by?: string[] | null;
   assignee?: string | null;
@@ -40,14 +43,23 @@ function priorityOf(doc: ExportDoc): Priority {
   return p === 'urgent' || p === 'high' || p === 'low' ? p : 'normal';
 }
 
-/** "2026-11-12" as "12 Nov", with the year when it is not `now`'s year. */
+/** A day ("2026-11-12"), the only precision that counts as recent (D-0022). */
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A decision's date as precise as it is known (D-0022): "2026-11-12" as
+ * "12 Nov", "2026-11" as "Nov", "2026" as "2026", with the year when it is
+ * not `now`'s year.
+ */
 export function formatDecisionDate(date: string | null | undefined, now: Date): string {
   if (!date) return 'undated';
-  const d = new Date(`${date}T00:00:00Z`);
+  const [y, m, day] = date.split('-').map(Number);
+  if (!y || /^\d{4}$/.test(date)) return date;
+  const d = new Date(Date.UTC(y, (m ?? 1) - 1, day ?? 1));
   if (Number.isNaN(d.getTime())) return date;
-  const sameYear = d.getUTCFullYear() === now.getUTCFullYear();
+  const sameYear = y === now.getUTCFullYear();
   return d.toLocaleDateString('en-GB', {
-    day: 'numeric',
+    day: day ? 'numeric' : undefined,
     month: 'short',
     year: sameYear ? undefined : 'numeric',
     timeZone: 'UTC',
@@ -141,6 +153,7 @@ export function buildSheet(meta: SheetMeta, data: ExportResult | null, now: Date
     closedTitles: Object.fromEntries(
       tickets.filter((t) => FINISHED.has(t.status ?? '')).map((t) => [t.id, t.title ?? t.id]),
     ),
-    recent: decisions.filter((d) => d.date && d.date >= cutoff).map((d) => d.id),
+    // A month or a year is too vague to call recent (D-0022).
+    recent: decisions.filter((d) => d.date && DAY.test(d.date) && d.date >= cutoff).map((d) => d.id),
   };
 }

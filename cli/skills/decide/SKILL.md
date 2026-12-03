@@ -27,7 +27,9 @@ unclear what was decided, ask in one question.
    - **Consequences:** what follows, good and bad.
 
    Set `status: accepted` if the user has made the call; leave it `proposed` if
-   they're still weighing it, and say so.
+   they're still weighing it, and say so. `ds new` dates it today; if it was
+   decided earlier ("we settled this last month"), set `date:` to when, as
+   precisely as known (`2026-11`), and add `recorded:` with today's date.
 4. **If it replaces a decision**, once accepted run `ds supersede <OLD> <NEW>`.
    It lists the spec paragraphs that cite the old decision. Every one must be
    rewritten.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildSheet, type ExportDoc } from './sheet';
+import { buildSheet, formatDecisionDate, type ExportDoc } from './sheet';
 
 const meta = { name: 'demo', branch: 'main', commit: 'abc1234', readLabel: '18:04', failure: null };
 const now = new Date('2026-12-02T18:00:00Z');
@@ -93,9 +93,41 @@ describe('buildSheet', () => {
     expect(sheet.check).toEqual({ errors: 0, warnings: 1 });
   });
 
+  it('counts only decisions dated to a recent day as recent (D-0022)', () => {
+    const sheet = buildSheet(
+      meta,
+      {
+        format: 1,
+        issues: [],
+        docs: [
+          decision('D-0001', '2026-12', { recorded: '2026-12-01' }),
+          decision('D-0002', '2026', { recorded: '2026-12-01' }),
+          decision('D-0003', '2026-12-01'),
+          { id: 'D-0004', type: 'decision', title: 'Undated', status: 'accepted', date: null, recorded: '2026-12-01' },
+        ],
+      },
+      now,
+    );
+    expect(sheet.recent).toEqual(['D-0003']);
+    // Newest first: a day before its month, then the year, undated last.
+    expect(sheet.revisions.map((r) => r.id)).toEqual(['D-0003', 'D-0001', 'D-0002']);
+  });
+
   it('builds an empty sheet when nothing has been read', () => {
     const sheet = buildSheet({ ...meta, readLabel: null }, null, now);
     expect(sheet.counts).toEqual({ open: 0, doing: 0, blocked: 0 });
     expect(sheet.latestRev).toBeNull();
+  });
+});
+
+describe('formatDecisionDate', () => {
+  it('shows a date as precisely as it is known', () => {
+    expect(formatDecisionDate('2026-11-12', now)).toBe('12 Nov');
+    expect(formatDecisionDate('2025-11-12', now)).toBe('12 Nov 2025');
+    expect(formatDecisionDate('2026-09', now)).toBe('Sept');
+    expect(formatDecisionDate('2025-09', now)).toBe('Sept 2025');
+    expect(formatDecisionDate('2026', now)).toBe('2026');
+    expect(formatDecisionDate('', now)).toBe('undated');
+    expect(formatDecisionDate(null, now)).toBe('undated');
   });
 });
