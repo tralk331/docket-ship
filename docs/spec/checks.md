@@ -63,6 +63,24 @@ The code-reference warnings say so when the spec has open tickets, since the
 code may simply not be built yet. Symbols are only checked when `code` is set
 and `symbols: true`. See `is_distinctive` for which names count.
 
+## The project root [D-0017]
+
+The tool reads and checks only files inside the project root, the folder
+holding `docket-ship.cfg`, so a repo's own config or docs cannot make it read
+anything else, such as the dashboard server's files. A path is outside when
+it is absolute or its `..` parts climb above the root; `..` that stays inside
+is resolved (`docs/../cli/Cargo.toml` is `cli/Cargo.toml`).
+
+| Rule | Level |
+| ---- | ----- |
+| `docs` in `docket-ship.cfg` is outside the root; the default `docs` folder is used instead | error |
+| A `code` folder in `docket-ship.cfg` is outside the root; it is not read | error |
+| A relative markdown link or a backticked path outside the root counts as missing (the link and path rules above), without the file interface being asked about it | as above |
+
+`Project::load` in [project.rs](../../cli/crates/core/src/project.rs)
+resolves the config's folders and `inside_exists` in check.rs the paths in
+doc bodies, both with `paths::inside_root`.
+
 ## Generated and copied files [D-0005]
 
 | Rule | Level |

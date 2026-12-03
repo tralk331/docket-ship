@@ -574,3 +574,143 @@ fn retired_spec_with_open_ticket_warns() {
     c.ticket(1);
     assert!(c.check().1.contains("T-0001-t.md:1: warning: open ticket implements retired spec 'orders'"));
 }
+
+// ── Paths outside the project root (T-0017) ─────────────────────────────────
+
+/// The project's files, recording every path the core asks about.
+struct Watched<'a> {
+    inner: &'a MemoryFiles,
+    asked: std::cell::RefCell<Vec<String>>,
+}
+
+impl Watched<'_> {
+    fn ask(&self, path: &str) {
+        self.asked.borrow_mut().push(path.to_string());
+    }
+
+    /// The paths asked about that are absolute or climb above the root.
+    fn outside(&self) -> Vec<String> {
+        let leaves = |p: &str| {
+            let b = p.as_bytes();
+            let absolute = p.starts_with('/') || p.starts_with('\\') || (b.len() >= 2 && b[1] == b':');
+            let mut depth = 0i32;
+            absolute
+                || p.split(['/', '\\']).any(|part| {
+                    match part {
+                        "" | "." => {}
+                        ".." => depth -= 1,
+                        _ => depth += 1,
+                    }
+                    depth < 0
+                })
+        };
+        self.asked.borrow().iter().filter(|p| leaves(p)).cloned().collect()
+    }
+}
+
+impl Files for Watched<'_> {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        self.ask(path);
+        self.inner.read(path)
+    }
+    fn list(&self, path: &str) -> Vec<docket_ship_core::Entry> {
+        self.ask(path);
+        self.inner.list(path)
+    }
+    fn exists(&self, path: &str) -> bool {
+        self.ask(path);
+        self.inner.exists(path)
+    }
+    fn is_dir(&self, path: &str) -> bool {
+        self.ask(path);
+        self.inner.is_dir(path)
+    }
+    fn write(&self, path: &str, data: &[u8]) -> std::io::Result<()> {
+        self.ask(path);
+        self.inner.write(path, data)
+    }
+    fn make_dir(&self, path: &str) -> std::io::Result<()> {
+        self.ask(path);
+        self.inner.make_dir(path)
+    }
+}
+
+impl Case {
+    fn config(&self, from: &str, to: &str) {
+        let cfg = self.read("docket-ship.cfg");
+        assert!(cfg.contains(from), "docket-ship.cfg has no {from:?}");
+        self.fs.write("docket-ship.cfg", cfg.replacen(from, to, 1).as_bytes()).unwrap();
+    }
+
+    /// Checks the project through a [`Watched`] file interface:
+    /// (exit code, output, paths asked about outside the root).
+    fn check_watched(&self) -> (i32, String, Vec<String>) {
+        self.index();
+        let files = Watched { inner: &self.fs, asked: Default::default() };
+        let project = Project::load(&files);
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = check_command(&project, false, false, &mut out, &mut err);
+        out.extend(err);
+        (code, String::from_utf8(out).unwrap(), files.outside())
+    }
+}
+
+#[test]
+fn docs_outside_the_root_is_a_config_error_and_not_read() {
+    for docs in ["../shared-docs", "docs/../../shared-docs", "/etc", "C:/docs"] {
+        let c = Case::new();
+        c.spec("Orders.");
+        c.config("docs: docs", &format!("docs: {docs}"));
+        let (code, out, outside) = c.check_watched();
+        assert_eq!(code, 1, "{docs}: {out}");
+        assert!(
+            out.contains(&format!("docket-ship.cfg:1: error: docket-ship.cfg: docs '{docs}' is outside the project root; using 'docs' instead")),
+            "{docs}: {out}"
+        );
+        assert!(outside.is_empty(), "{docs}: asked about {outside:?}");
+        // The default folder is read instead, so the spec is still checked.
+        assert!(out.contains("in 1 docs"), "{docs}: {out}");
+    }
+}
+
+#[test]
+fn docs_inside_the_root_resolves_dot_dot() {
+    let c = Case::new();
+    c.spec("Orders.");
+    c.config("docs: docs", "docs: src/../docs");
+    let (code, out, outside) = c.check_watched();
+    assert_eq!((code, outside.len()), (0, 0), "{out}");
+}
+
+#[test]
+fn code_root_outside_the_root_is_a_config_error_and_not_read() {
+    let c = Case::new();
+    c.config("code: [src]", "code: [src, ../other, /usr/src]");
+    c.spec("Calls `governOrder`.");
+    let (code, out, outside) = c.check_watched();
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("code '../other' is outside the project root and is not read"), "{out}");
+    assert!(out.contains("code '/usr/src' is outside the project root and is not read"), "{out}");
+    // The root inside the project is still read.
+    assert!(!out.contains("governOrder"), "{out}");
+    assert!(outside.is_empty(), "asked about {outside:?}");
+}
+
+#[test]
+fn paths_in_doc_bodies_outside_the_root_are_missing_and_never_asked() {
+    let c = Case::new();
+    c.fs.write("outside-but-real.md", b"# Up one\n").unwrap();
+    c.spec(
+        "[inside](../../outside-but-real.md) [up](../../../secret.md) [abs](/etc/passwd.md)\n\n\
+         `src/orders.ts` `../secret/key.ts` `/etc/hosts.conf`",
+    );
+    let (code, out, outside) = c.check_watched();
+    assert_eq!(code, 1, "{out}");
+    assert!(!out.contains("broken link: ../../outside-but-real.md"), "{out}");
+    assert!(out.contains("broken link: ../../../secret.md"), "{out}");
+    assert!(out.contains("broken link: /etc/passwd.md"), "{out}");
+    assert!(out.contains("names path ../secret/key.ts, which does not exist"), "{out}");
+    assert!(out.contains("names path /etc/hosts.conf, which does not exist"), "{out}");
+    assert!(!out.contains("src/orders.ts,"), "{out}");
+    assert!(outside.is_empty(), "asked about {outside:?}");
+}

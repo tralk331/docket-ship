@@ -255,6 +255,8 @@ pub struct Project<'a> {
     pub config: Config,
     pub config_problems: Vec<String>,
     pub docs_dir: String,
+    /// The `code` folders that lie inside the project root, as root-relative paths.
+    pub code_roots: Vec<String>,
     pub docs: Vec<Doc>,
     by_id: HashMap<String, usize>,
     code: OnceCell<CodeIndex>,
@@ -262,8 +264,26 @@ pub struct Project<'a> {
 
 impl<'a> Project<'a> {
     pub fn load(files: &'a dyn Files) -> Project<'a> {
-        let (config, config_problems) = read_config(files);
-        let docs_dir = paths::join("", &config.text("docs"));
+        let (config, mut config_problems) = read_config(files);
+        // A repo's config must not make the tool read outside the project,
+        // which matters when the repo is not trusted (the dashboard's demo).
+        let docs = config.text("docs");
+        let docs_dir = paths::inside_root(&docs).unwrap_or_else(|| {
+            config_problems.push(format!("{CONFIG}: docs '{docs}' is outside the project root; using 'docs' instead"));
+            "docs".to_string()
+        });
+        let code_roots = config
+            .list("code")
+            .into_iter()
+            .filter_map(|root| {
+                let inside = paths::inside_root(&root);
+                if inside.is_none() {
+                    config_problems
+                        .push(format!("{CONFIG}: code '{root}' is outside the project root and is not read"));
+                }
+                inside
+            })
+            .collect();
         let mut docs = Vec::new();
         for kind in Kind::ALL {
             let dir = paths::join(&docs_dir, kind.folder());
@@ -279,7 +299,7 @@ impl<'a> Project<'a> {
         for (i, doc) in docs.iter().enumerate() {
             by_id.entry(doc.id.clone()).or_insert(i);
         }
-        Project { files, config, config_problems, docs_dir, docs, by_id, code: OnceCell::new() }
+        Project { files, config, config_problems, docs_dir, code_roots, docs, by_id, code: OnceCell::new() }
     }
 
     pub fn of(&self, kind: Kind) -> impl Iterator<Item = &Doc> {
@@ -315,10 +335,9 @@ impl<'a> Project<'a> {
             let mut index = CodeIndex { identifiers: HashSet::new(), files: Vec::new() };
             let extensions: HashSet<String> =
                 self.config.list("extensions").iter().map(|e| format!(".{}", e.trim_start_matches('.'))).collect();
-            for root in self.config.list("code") {
-                let base = paths::join("", &root);
-                if self.files.is_dir(&base) {
-                    self.walk(&base, &extensions, &mut index);
+            for root in &self.code_roots {
+                if self.files.is_dir(root) {
+                    self.walk(root, &extensions, &mut index);
                 }
             }
             index

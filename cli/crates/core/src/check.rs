@@ -318,7 +318,7 @@ fn check_ticket_fields(p: &Project, issues: &mut Issues) {
 
 fn check_body(p: &Project, doc: &Doc, phrases: &[(String, Regex)], issues: &mut Issues) {
     let is_spec = doc.kind == Kind::Spec;
-    let symbols_on = p.config.text("symbols").to_lowercase() == "true" && !p.config.list("code").is_empty();
+    let symbols_on = p.config.text("symbols").to_lowercase() == "true" && !p.code_roots.is_empty();
     let planned = if is_spec && !p.open_tickets_for(&doc.id).is_empty() {
         " (this spec has open tickets, so it may describe planned work)"
     } else {
@@ -366,7 +366,7 @@ fn check_body(p: &Project, doc: &Doc, phrases: &[(String, Regex)], issues: &mut 
                 continue;
             }
             let local = target.split('#').next().unwrap_or("").split('?').next().unwrap_or("").replace("%20", " ");
-            if !local.is_empty() && !p.files.exists(&paths::join(dir, &local)) {
+            if !local.is_empty() && !inside_exists(p, &paths::join(dir, &local)) {
                 issues.error(&doc.path, number, format!("broken link: {target}"));
             }
         }
@@ -393,6 +393,13 @@ fn check_body(p: &Project, doc: &Doc, phrases: &[(String, Regex)], issues: &mut 
     }
 }
 
+/// Whether a path a doc names exists in the project. A path outside the
+/// project root counts as missing, and the file interface is never asked
+/// about it.
+fn inside_exists(p: &Project, path: &str) -> bool {
+    paths::inside_root(path).is_some_and(|inside| p.files.exists(&inside))
+}
+
 fn check_code_ref(
     p: &Project,
     doc: &Doc,
@@ -403,7 +410,7 @@ fn check_code_ref(
     issues: &mut Issues,
 ) {
     if PATH_LIKE.is_match(code) && code.contains('/') {
-        if p.files.exists(&paths::join("", code)) || p.files.exists(&paths::join(paths::parent(&doc.path), code)) {
+        if inside_exists(p, code) || inside_exists(p, &paths::join(paths::parent(&doc.path), code)) {
             return;
         }
         let suffix = format!("/{code}");
