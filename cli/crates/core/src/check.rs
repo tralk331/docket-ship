@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use regex::Regex;
 
+use crate::files::History;
 use crate::header::Value;
 use crate::index::render_index;
 use crate::paths;
@@ -77,9 +78,79 @@ pub fn check(p: &Project) -> Vec<Issue> {
 
     check_index(p, &mut issues);
     check_conventions(p, &mut issues);
+    if let Some(history) = p.history {
+        check_frozen(p, history, &mut issues);
+    }
     let mut issues = issues.0;
     issues.sort_by(|a, b| (a.path.as_str(), a.line).cmp(&(b.path.as_str(), b.line)));
     issues
+}
+
+/// Header keys a frozen decision may still change: `supersede` sets them.
+const UNFROZEN_KEYS: [&str; 2] = ["status", "superseded_by"];
+
+/// Statuses at the last commit after which a decision is frozen.
+const FROZEN_STATUSES: [&str; 2] = ["accepted", "superseded"];
+
+/// A decision's lines that must not change once it is accepted, numbered from
+/// 1: everything but the header keys in [`UNFROZEN_KEYS`].
+fn frozen_lines(text: &str) -> Vec<(usize, &str)> {
+    let mut in_header = false;
+    let mut lines = Vec::new();
+    for (i, line) in text.split('\n').enumerate() {
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        if line == "---" && (i == 0 || in_header) {
+            in_header = i == 0;
+        } else if in_header {
+            let key = line.split(':').next().unwrap_or("").trim();
+            if UNFROZEN_KEYS.contains(&key) {
+                continue;
+            }
+        }
+        lines.push((i + 1, line));
+    }
+    lines
+}
+
+/// The `status` in a decision's header, or "".
+fn header_status(text: &str) -> &str {
+    let mut lines = text.lines();
+    if lines.next().map(str::trim_end) != Some("---") {
+        return "";
+    }
+    lines
+        .take_while(|l| l.trim_end() != "---")
+        .find_map(|l| l.strip_prefix("status:"))
+        .map_or("", |v| v.split('#').next().unwrap_or("").trim())
+}
+
+/// Warns when a decision that was accepted at the last commit has changed
+/// since, other than its status and `superseded_by` (D-0001).
+fn check_frozen(p: &Project, history: &dyn History, issues: &mut Issues) {
+    for doc in p.of(Kind::Decision) {
+        let Some(before) = history.changed_since_head(&doc.path) else { continue };
+        let before = decode_text(&before);
+        if !FROZEN_STATUSES.contains(&header_status(&before)) {
+            continue;
+        }
+        let Some(now) = p.files.read(&doc.path).map(|b| decode_text(&b)) else { continue };
+        let (old, new) = (frozen_lines(&before), frozen_lines(&now));
+        let differs = old.iter().zip(&new).find(|(a, b)| a.1 != b.1).map(|(_, b)| b.0);
+        let line = match differs {
+            Some(line) => line,
+            None if old.len() == new.len() => continue,
+            None => new.get(old.len()).or(new.last()).map_or(1, |l| l.0),
+        };
+        issues.warning(
+            &doc.path,
+            line,
+            format!(
+                "{} was {} at the last commit and has changed since; decisions are frozen once accepted, so write a new decision that supersedes it",
+                doc.id,
+                header_status(&before)
+            ),
+        );
+    }
 }
 
 fn check_header(p: &Project, index: usize, seen: &mut HashMap<String, usize>, issues: &mut Issues) {

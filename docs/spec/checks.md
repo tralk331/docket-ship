@@ -63,6 +63,21 @@ The code-reference warnings say so when the spec has open tickets, since the
 code may simply not be built yet. Symbols are only checked when `code` is set
 and `symbols: true`. See `is_distinctive` for which names count.
 
+## Frozen decisions [D-0001]
+
+| Rule | Level |
+| ---- | ----- |
+| A decision that was accepted or superseded at the last commit has changed since, other than its `status` and `superseded_by`; reported at the first changed line | warning |
+
+Only `docket-ship check` on the command line runs this rule, since it needs
+git: `GitHistory` in
+[git.rs](../../cli/crates/docket-ship/src/git.rs) lists the docs changed
+since `HEAD` (staged or not) and reads `HEAD`'s copy of each, and
+`check_frozen` compares them through the core's `History` trait. Without
+git, outside a repository or before the first commit it is skipped without a
+message. The export and the WebAssembly build leave it out, so they report
+the same issues wherever they run.
+
 ## The project root [D-0017]
 
 The tool reads and checks only files inside the project root, the folder

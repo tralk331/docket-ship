@@ -35,6 +35,15 @@ pub trait Files {
     fn make_dir(&self, path: &str) -> io::Result<()>;
 }
 
+/// The project's last commit, for the rule that accepted decisions are
+/// frozen (D-0001). Only the command line has one, through git; without it
+/// that rule is skipped.
+pub trait History {
+    /// The file as the last commit holds it, when the working copy differs
+    /// from it; None when it is unchanged, new, or history is unavailable.
+    fn changed_since_head(&self, path: &str) -> Option<Vec<u8>>;
+}
+
 /// A project held in memory. Paths outside the root name nothing.
 #[derive(Default)]
 pub struct MemoryFiles {

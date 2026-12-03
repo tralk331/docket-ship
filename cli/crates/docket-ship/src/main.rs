@@ -4,6 +4,7 @@
 //! project root and runs the core's commands on the real file system.
 
 mod disk;
+mod git;
 mod today;
 
 use std::io::{self, BufWriter, Write};
@@ -18,6 +19,7 @@ use docket_ship_core::commands::{
 use docket_ship_core::{CONFIG, Kind, Project};
 
 use crate::disk::DiskFiles;
+use crate::git::GitHistory;
 
 /// Exit code for "not a docket-ship project", so callers such as the
 /// plugin's hook can stay silent instead of reporting an error.
@@ -149,10 +151,19 @@ fn run(cli: Cli, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
         let _ = writeln!(err, "docket-ship: no {CONFIG} found here or above; run: docket-ship init");
         return NOT_A_PROJECT.into();
     };
-    let files = DiskFiles::new(root);
+    let files = DiskFiles::new(root.clone());
     let project = Project::load(&files);
     match cli.command {
-        Command::Check { strict, fix } => check_command(&project, strict, fix, out, err),
+        Command::Check { strict, fix } => {
+            // Only `check` compares with the last commit; the export reports
+            // the same rules wherever it runs, with or without git (D-0001).
+            let history = GitHistory::new(&root, &project.docs_dir);
+            let project = match &history {
+                Some(h) => project.with_history(h),
+                None => project,
+            };
+            check_command(&project, strict, fix, out, err)
+        }
         Command::Index => index_command(&project, out, err),
         Command::Export { .. } => export_command(&project, out),
         Command::New { kind, name, title, affects, supersedes, specs, decisions, assignee, priority, labels } => {

@@ -714,3 +714,126 @@ fn paths_in_doc_bodies_outside_the_root_are_missing_and_never_asked() {
     assert!(!out.contains("src/orders.ts,"), "{out}");
     assert!(outside.is_empty(), "asked about {outside:?}");
 }
+
+// ── Frozen decisions (T-0003) ───────────────────────────────────────────────
+
+/// A last commit held in memory: each path's committed text.
+#[derive(Default)]
+struct Head(std::collections::HashMap<String, Vec<u8>>);
+
+impl docket_ship_core::History for Head {
+    fn changed_since_head(&self, path: &str) -> Option<Vec<u8>> {
+        self.0.get(path).cloned()
+    }
+}
+
+const DECISION_PATH: &str = "docs/decisions/D-0001-d.md";
+
+impl Case {
+    /// Remembers a file's current text as the last commit's.
+    fn commit(&self, head: &mut Head, path: &str) {
+        head.0.insert(path.to_string(), self.fs.read(path).unwrap());
+    }
+
+    /// Checks with `head` as the last commit; Head lists only changed files.
+    fn check_with(&self, head: &Head) -> (i32, String) {
+        self.index();
+        let changed = Head(
+            head.0
+                .iter()
+                .filter(|(p, text)| self.fs.read(p).as_ref() != Some(*text))
+                .map(|(p, t)| (p.clone(), t.clone()))
+                .collect(),
+        );
+        let project = Project::load(&self.fs).with_history(&changed);
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = check_command(&project, false, false, &mut out, &mut err);
+        out.extend(err);
+        (code, String::from_utf8(out).unwrap())
+    }
+
+    fn edit(&self, path: &str, from: &str, to: &str) {
+        let text = self.read(path);
+        assert!(text.contains(from), "{path} has no {from:?}");
+        self.fs.write(path, text.replacen(from, to, 1).as_bytes()).unwrap();
+    }
+}
+
+fn frozen_case() -> (Case, Head) {
+    let c = Case::new();
+    c.spec("Orders. [D-0001] [D-0002]");
+    c.decision(1);
+    c.decision_with(2, "proposed", "[orders]", "[]", "");
+    let mut head = Head::default();
+    c.commit(&mut head, DECISION_PATH);
+    c.commit(&mut head, "docs/decisions/D-0002-d.md");
+    (c, head)
+}
+
+#[test]
+fn editing_an_accepted_decision_warns_at_the_changed_line() {
+    let (c, head) = frozen_case();
+    c.edit(DECISION_PATH, "## Context\n", "## Context\n\nA second thought.\n");
+    let (code, out) = c.check_with(&head);
+    assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("D-0001-d.md:15: warning: D-0001 was accepted at the last commit and has changed since"),
+        "{out}"
+    );
+}
+
+#[test]
+fn editing_a_frozen_header_key_warns() {
+    let (c, head) = frozen_case();
+    c.edit(DECISION_PATH, "summary: S.", "summary: Something else.");
+    let out = c.check_with(&head).1;
+    assert!(out.contains("D-0001-d.md:7: warning: D-0001 was accepted"), "{out}");
+}
+
+#[test]
+fn superseding_changes_only_what_is_allowed() {
+    let (c, head) = frozen_case();
+    c.decision_with(3, "accepted", "[orders]", "[D-0001]", "");
+    c.spec("Orders. [D-0002] [D-0003]");
+    let (code, out) = c.run(&|p, o, e| supersede_command(p, "D-0001", "D-0003", o, e));
+    assert_eq!(code, 0, "{out}");
+    let out = c.check_with(&head).1;
+    assert!(!out.contains("at the last commit"), "{out}");
+    assert!(c.read(DECISION_PATH).contains("superseded_by: D-0003"));
+}
+
+#[test]
+fn a_superseded_decision_stays_frozen() {
+    let (c, mut head) = frozen_case();
+    c.edit(DECISION_PATH, "status: accepted", "status: superseded");
+    c.edit(DECISION_PATH, "superseded_by: ", "superseded_by: D-0003");
+    c.decision_with(3, "accepted", "[orders]", "[D-0001]", "");
+    c.spec("Orders. [D-0002] [D-0003]");
+    c.commit(&mut head, DECISION_PATH);
+    c.edit(DECISION_PATH, "## Context\n", "## Context\n\nRewritten.\n");
+    let out = c.check_with(&head).1;
+    assert!(out.contains("D-0001 was superseded at the last commit and has changed since"), "{out}");
+}
+
+#[test]
+fn proposed_new_and_line_ending_changes_do_not_warn() {
+    let (c, head) = frozen_case();
+    // Proposed at the last commit: still being written.
+    c.edit("docs/decisions/D-0002-d.md", "## Context\n", "## Context\n\nMore.\n");
+    // Not in the last commit at all.
+    c.decision(4);
+    // Only line endings differ.
+    let crlf = c.read(DECISION_PATH).replace('\n', "\r\n");
+    c.fs.write(DECISION_PATH, crlf.as_bytes()).unwrap();
+    c.spec("Orders. [D-0001] [D-0002] [D-0004]");
+    let out = c.check_with(&head).1;
+    assert!(!out.contains("at the last commit"), "{out}");
+}
+
+#[test]
+fn without_history_the_rule_is_skipped() {
+    let (c, _) = frozen_case();
+    c.edit(DECISION_PATH, "## Context\n", "## Context\n\nA second thought.\n");
+    let out = c.check().1;
+    assert!(!out.contains("at the last commit"), "{out}");
+}

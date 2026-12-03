@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use regex::Regex;
 
-use crate::files::Files;
+use crate::files::{Files, History};
 use crate::header::{Meta, Value, parse_header};
 use crate::paths;
 use crate::patterns::{DECISION_ID, IDENT, SPEC_ID, TICKET_ID};
@@ -260,6 +260,8 @@ pub struct Project<'a> {
     pub docs: Vec<Doc>,
     by_id: HashMap<String, usize>,
     code: OnceCell<CodeIndex>,
+    /// The last commit, when the caller has one (`with_history`).
+    pub history: Option<&'a dyn History>,
 }
 
 impl<'a> Project<'a> {
@@ -299,7 +301,23 @@ impl<'a> Project<'a> {
         for (i, doc) in docs.iter().enumerate() {
             by_id.entry(doc.id.clone()).or_insert(i);
         }
-        Project { files, config, config_problems, docs_dir, code_roots, docs, by_id, code: OnceCell::new() }
+        Project {
+            files,
+            config,
+            config_problems,
+            docs_dir,
+            code_roots,
+            docs,
+            by_id,
+            code: OnceCell::new(),
+            history: None,
+        }
+    }
+
+    /// Lets `check` compare decisions with the last commit (D-0001).
+    pub fn with_history(mut self, history: &'a dyn History) -> Self {
+        self.history = Some(history);
+        self
     }
 
     pub fn of(&self, kind: Kind) -> impl Iterator<Item = &Doc> {

@@ -16,7 +16,7 @@ mod text;
 
 pub use check::{Issue, check};
 pub use export::{export, export_json};
-pub use files::{Entry, Files, MemoryFiles};
+pub use files::{Entry, Files, History, MemoryFiles};
 pub use index::{render_index, write_index};
 pub use project::{CONFIG, Doc, Kind, Project};
 
