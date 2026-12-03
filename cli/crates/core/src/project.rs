@@ -6,10 +6,12 @@ use std::collections::{HashMap, HashSet};
 
 use regex::Regex;
 
+use crate::check::IGNORE_MARK;
+use crate::comments::comments;
 use crate::files::{Files, History};
 use crate::header::{Meta, Value, parse_header};
 use crate::paths;
-use crate::patterns::{DECISION_ID, IDENT, SPEC_ID, TICKET_ID};
+use crate::patterns::{DECISION_ID, IDENT, INLINE_CODE, SPEC_ID, TICKET_ID, cited};
 use crate::text::{decode_ignore, decode_text, lstrip, splitlines, stem, suffix};
 
 pub const CONFIG: &str = "docket-ship.cfg";
@@ -248,6 +250,39 @@ pub struct CodeIndex {
     pub identifiers: HashSet<String>,
     /// Every code file, relative to the root.
     pub files: Vec<String>,
+    /// Every doc id and docs path named in a code comment (T-0006).
+    pub refs: Vec<CodeRef>,
+}
+
+/// What a code comment names: a doc id or a path under the docs folder.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Target {
+    Id(String),
+    Path(String),
+}
+
+/// A doc named in a code comment.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CodeRef {
+    /// The code file, relative to the root.
+    pub file: String,
+    pub line: usize,
+    pub target: Target,
+}
+
+/// The doc ids and docs paths a code comment names. An id or path in
+/// backticks is an example, as in docs, and a line marked
+/// docket-ship:ignore names nothing.
+fn refs_in(comment: &str, docs_path: Option<&Regex>) -> Vec<Target> {
+    if comment.contains(IGNORE_MARK) {
+        return Vec::new();
+    }
+    let text = INLINE_CODE.replace_all(comment, "");
+    let mut out: Vec<Target> = cited(&text).map(|id| Target::Id(id.to_string())).collect();
+    if let Some(re) = docs_path {
+        out.extend(re.captures_iter(&text).map(|c| Target::Path(c[1].to_string())));
+    }
+    out
 }
 
 pub struct Project<'a> {
@@ -350,24 +385,30 @@ impl<'a> Project<'a> {
 
     pub fn code_index(&self) -> &CodeIndex {
         self.code.get_or_init(|| {
-            let mut index = CodeIndex { identifiers: HashSet::new(), files: Vec::new() };
+            let mut index = CodeIndex { identifiers: HashSet::new(), files: Vec::new(), refs: Vec::new() };
             let extensions: HashSet<String> =
                 self.config.list("extensions").iter().map(|e| format!(".{}", e.trim_start_matches('.'))).collect();
+            // A path into the docs folder, root-relative or climbing from the
+            // code file with ../, ending in .md.
+            let docs_path = (!self.docs_dir.is_empty()).then(|| {
+                let docs = regex::escape(&self.docs_dir);
+                Regex::new(&format!(r"(?:^|[^\w/.-])((?:\.\.?/)*{docs}/[\w./-]*\.md)\b")).expect("valid regex")
+            });
             for root in &self.code_roots {
                 if self.files.is_dir(root) {
-                    self.walk(root, &extensions, &mut index);
+                    self.walk(root, &extensions, docs_path.as_ref(), &mut index);
                 }
             }
             index
         })
     }
 
-    fn walk(&self, dir: &str, extensions: &HashSet<String>, index: &mut CodeIndex) {
+    fn walk(&self, dir: &str, extensions: &HashSet<String>, docs_path: Option<&Regex>, index: &mut CodeIndex) {
         for entry in self.files.list(dir) {
             let path = paths::join(dir, &entry.name);
             if entry.is_dir {
                 if !SKIP_DIRS.contains(&entry.name.as_str()) && !entry.name.starts_with('.') {
-                    self.walk(&path, extensions, index);
+                    self.walk(&path, extensions, docs_path, index);
                 }
                 continue;
             }
@@ -377,6 +418,12 @@ impl<'a> Project<'a> {
             if let Some(bytes) = self.files.read(&path) {
                 let text = decode_ignore(&bytes);
                 index.identifiers.extend(IDENT.find_iter(&text).map(|m| m.as_str().to_string()));
+                let extension = suffix(&entry.name).trim_start_matches('.');
+                for (line, comment) in comments(&text, extension) {
+                    for target in refs_in(&comment, docs_path) {
+                        index.refs.push(CodeRef { file: path.clone(), line, target });
+                    }
+                }
             }
             index.files.push(path);
         }

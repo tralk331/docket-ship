@@ -4,7 +4,7 @@
 
 ## Specs
 
-- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run. · open: T-0006
+- [checks](spec/checks.md) · active · What docket-ship check verifies — Every rule docket-ship check enforces, with its level; errors fail the run.
 - [dashboard](spec/dashboard.md) · draft · The team dashboard — A self-hosted, read-only web view of every project's specs, decisions and tickets, built from the CLI's JSON export of each repo. · open: T-0012
 - [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the Rust workspace (core library with the conventions, binary, WebAssembly build) and the plugin; tagged releases publish the binaries; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0019
 - [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
@@ -38,12 +38,11 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 ## Open tickets
 
 - [T-0019](work/T-0019-release-prebuilt-binaries-and-switch-the-plugin-to.md) · doing · Release prebuilt binaries and switch the plugin to them · specs: distribution, plugin · blocked by: T-0018
-- [T-0006](work/T-0006-check-references-from-code-into-docs.md) · open · Check references from code into docs · specs: checks
 - [T-0007](work/T-0007-decide-where-project-wide-coding-rules-live.md) · open · Decide where project-wide coding rules live
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
 - [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
 
-15 closed (`docket-ship list tickets --status done`).
+16 closed (`docket-ship list tickets --status done`).
 
 ## Labels
 

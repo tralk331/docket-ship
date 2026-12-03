@@ -12,7 +12,7 @@ use crate::patterns::{
     CAMEL, DATE, DOTTED, INLINE_CODE, LINK, NAME, PARTIAL_DATE, PASCAL_WORDS, PATH_LIKE, SCHEME, cited,
 };
 use crate::project::{
-    BUNDLED_CONVENTIONS, CONFIG, CONVENTIONS, Doc, INDEX, Kind, LIST_KEYS, OPEN_TICKET, PRIORITIES, Project,
+    BUNDLED_CONVENTIONS, CONFIG, CONVENTIONS, Doc, INDEX, Kind, LIST_KEYS, OPEN_TICKET, PRIORITIES, Project, Target,
 };
 use crate::text::{decode_text, strip};
 
@@ -78,6 +78,7 @@ pub fn check(p: &Project) -> Vec<Issue> {
         }
     }
 
+    check_code_refs(p, &mut issues);
     check_index(p, &mut issues);
     check_conventions(p, &mut issues);
     if let Some(history) = p.history {
@@ -86,6 +87,34 @@ pub fn check(p: &Project) -> Vec<Issue> {
     let mut issues = issues.0;
     issues.sort_by(|a, b| (a.path.as_str(), a.line).cmp(&(b.path.as_str(), b.line)));
     issues
+}
+
+/// Doc ids and docs paths named in code comments must exist, and a
+/// decision cited there should still stand (T-0006).
+fn check_code_refs(p: &Project, issues: &mut Issues) {
+    if p.code_roots.is_empty() {
+        return;
+    }
+    for r in &p.code_index().refs {
+        match &r.target {
+            Target::Id(id) => match p.get(id) {
+                None => issues.error(&r.file, r.line, format!("names {id}, which does not exist")),
+                Some(target) if matches!(target.status(), "superseded" | "rejected") => {
+                    let successor = target.text("superseded_by");
+                    let by = if successor.is_empty() { String::new() } else { format!(" (superseded by {successor})") };
+                    issues.warning(&r.file, r.line, format!("cites {} {id}{by}", target.status()));
+                }
+                Some(_) => {}
+            },
+            Target::Path(path) => {
+                // Root-relative, or relative to the code file when it climbs with ../
+                let here = paths::join(paths::parent(&r.file), path);
+                if !inside_exists(p, path) && !inside_exists(p, &here) {
+                    issues.error(&r.file, r.line, format!("names {path}, which does not exist"));
+                }
+            }
+        }
+    }
 }
 
 /// Header keys a frozen decision may still change: `supersede` sets them.

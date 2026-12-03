@@ -906,3 +906,74 @@ fn export_passes_recorded_through() {
     let decision = data["docs"].as_array().unwrap().iter().find(|d| d["id"] == "D-0001").unwrap();
     assert!(decision["date"].is_null());
 }
+
+// ── References from code (T-0006) ───────────────────────────────────────────
+
+/// A project with an accepted D-0001, a spec citing it, and `code` written to
+/// src/billing.ts. Comment markers are written `%%` (line) and `%*` (block)
+/// and swapped in here, so this file's own comments name no made-up ids when
+/// docket-ship checks this repo.
+fn with_code(code: &str) -> Case {
+    let c = Case::new();
+    c.spec("Orders. [D-0001]");
+    c.decision(1);
+    let code = code.replace("%%", "//").replace("%*", "/*");
+    c.fs.write("src/billing.ts", code.as_bytes()).unwrap();
+    c
+}
+
+#[test]
+fn ids_and_doc_paths_in_code_comments_must_exist() {
+    let c = with_code(
+        "%% Orders follow D-0001 and docs/spec/orders.md.\n\
+         export const bill = () => 0; %% D-0042 and T-0007 are gone\n\
+         %* See docs/spec/payments.md\n   and ../docs/spec/orders.md */\n",
+    );
+    let (code, out) = c.check();
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("src/billing.ts:2: error: names D-0042, which does not exist"), "{out}");
+    assert!(out.contains("src/billing.ts:2: error: names T-0007, which does not exist"), "{out}");
+    assert!(out.contains("src/billing.ts:3: error: names docs/spec/payments.md, which does not exist"), "{out}");
+    assert!(!out.contains("D-0001,"), "{out}");
+    assert!(!out.contains("orders.md, which"), "{out}");
+}
+
+#[test]
+fn citing_a_superseded_decision_in_code_warns() {
+    let c = with_code("%% Billing waits for D-0001.\n");
+    c.decision_with(2, "accepted", "[orders]", "[D-0001]", "");
+    c.spec("Orders. [D-0002]");
+    c.run(&|p, o, e| supersede_command(p, "D-0001", "D-0002", o, e));
+    let (code, out) = c.check();
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("src/billing.ts:1: warning: cites superseded D-0001 (superseded by D-0002)"), "{out}");
+}
+
+#[test]
+fn strings_examples_and_ignored_lines_name_nothing() {
+    let c = with_code(
+        "export const fixture = 'D-0099 docs/spec/none.md';\n\
+         %% An id in backticks is an example: `D-0098`, `docs/spec/none.md`.\n\
+         %% D-0097 was renamed docket-ship:ignore\n\
+         const url = \"https://example.com/D-0096\";\n",
+    );
+    let (code, out) = c.check();
+    assert_eq!(code, 0, "{out}");
+}
+
+#[test]
+fn files_without_comment_syntax_are_not_scanned() {
+    // json is a default extension, for symbols in message catalogs.
+    let c = with_code("export const bill = () => 0;\n");
+    c.fs.write("src/messages.json", b"{\"a\": \"// see D-0098\"}").unwrap();
+    let (code, out) = c.check();
+    assert_eq!(code, 0, "{out}");
+}
+
+#[test]
+fn without_code_roots_code_is_not_scanned() {
+    let c = with_code("%% D-0099\n");
+    c.config("code: [src]", "code: []");
+    let (code, out) = c.check();
+    assert_eq!(code, 0, "{out}");
+}

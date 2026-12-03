@@ -64,6 +64,22 @@ The code-reference warnings say so when the spec has open tickets, since the
 code may simply not be built yet. Symbols are only checked when `code` is set
 and `symbols: true`. See `is_distinctive` for which names count.
 
+## References from code
+
+These run when `code` is set, on the comments in the code roots only, since
+string literals hold test data. `comments` in
+[comments.rs](../../cli/crates/core/src/comments.rs) finds them by each
+extension's markers (`//` and `/* */`, `#`, `<!-- -->`, `--`) at the start of
+a line or after a space or bracket; files without comment syntax, such as
+JSON, are skipped. As in docs, ids and paths in backticks are examples, and
+lines marked `docket-ship:ignore` are skipped.
+
+| Rule | Level |
+| ---- | ----- |
+| A `D-NNNN` or `T-NNNN` in a code comment names no doc | error |
+| A path to a `.md` file under the docs folder in a code comment doesn't exist, from the project root or, with `../`, from the code file | error |
+| A code comment cites a superseded or rejected decision | warning |
+
 ## Frozen decisions [D-0001]
 
 | Rule | Level |

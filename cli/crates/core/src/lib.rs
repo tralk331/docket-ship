@@ -5,6 +5,7 @@
 
 pub mod check;
 pub mod commands;
+mod comments;
 pub mod export;
 pub mod files;
 pub mod header;

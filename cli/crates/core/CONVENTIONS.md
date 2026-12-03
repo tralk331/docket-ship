@@ -120,7 +120,9 @@ These docs are read by agents as much as by people, so tokens count.
   with `<!-- docket-ship:ignore -->`.
 - An id in backticks (`` `D-0042` ``) is an example, not a citation, and isn't
   checked. Code comments cite decisions by id ("decision D-0014"), never by
-  section number.
+  section number. When `code` is set, the checker reads ids and `docs/` paths
+  in code comments too: they must exist, and citing a superseded decision
+  warns.
 
 ## Commands
 
