@@ -5,9 +5,11 @@ description: Audit a docket-ship project's specs against the code and report dri
 
 # Audit specs against the code
 
-**Running docket-ship:** the script is `docket_ship.py`, two folders above this
-skill's base directory. Run it with `python3`, or `python` / `py -3` on Windows,
-from the project root. Below, `ds` means that command.
+**Running docket-ship:** the launcher is `bin/docket-ship` in the folder two
+above this skill's base directory (`bin\docket-ship.cmd` from PowerShell or
+cmd). Run it from the project root. Below, `ds` means that command. If it
+exits with code 4, the binary is not ready yet: tell the user what it printed
+and stop, without editing docs by hand instead.
 
 The checker already verifies ids, links, paths and code names. This audit
 checks **meaning**: does the code do what the spec says?

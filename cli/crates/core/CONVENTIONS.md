@@ -133,5 +133,6 @@ docket-ship supersede <OLD> <NEW>   mark OLD superseded and list the specs to up
 docket-ship init                    set up docs/ and this file in a project
 ```
 
-Run it as `python <path>/docket_ship.py …`, or `python3` or `py -3`, depending on
-the platform.
+`docket-ship` is one binary. In Claude Code the plugin runs it for you;
+elsewhere, install it with `cargo install docket-ship` or download it from the
+project's GitHub releases.

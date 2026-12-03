@@ -5,9 +5,11 @@ description: Open, start, assign, close, drop or list tickets in a docket-ship p
 
 # Manage tickets
 
-**Running docket-ship:** the script is `docket_ship.py`, two folders above this
-skill's base directory. Run it with `python3`, or `python` / `py -3` on Windows,
-from the project root. Below, `ds` means that command. If the project has no
+**Running docket-ship:** the launcher is `bin/docket-ship` in the folder two
+above this skill's base directory (`bin\docket-ship.cmd` from PowerShell or
+cmd). Run it from the project root. Below, `ds` means that command. If it
+exits with code 4, the binary is not ready yet: tell the user what it printed
+and stop, without editing docs by hand instead. If the project has no
 `docket-ship.cfg`, offer `ds init` and stop until the user agrees.
 
 Work out the action from the arguments: `open`, `start`, `assign`, `close`,

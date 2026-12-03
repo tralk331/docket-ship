@@ -41,11 +41,12 @@ link each doc page to its file on the repo's web host ("View file"):
   `https://dev.azure.com/org/project/_git/repo?path=/{path}&version=GB{branch}`.
 
 For each repo the
-server runs `docket_ship.py export --json` (D-0011) and keeps the result in
+server runs `docket-ship export --json` (D-0011) and keeps the result in
 memory, re-reading at most every `refreshMinutes`. It never writes to a repo
 and does not pull yet (T-0011). Environment overrides, all optional:
-`DASHBOARD_CONFIG`, `DOCKET_SHIP_CLI` (default `../cli/docket_ship.py`) and
-`PYTHON` (default `python3`, or `python` on Windows).
+`DASHBOARD_CONFIG` and `DOCKET_SHIP_BIN` (default `docket-ship` on `PATH`; in
+this repo, `cargo build --release` in `cli/` and point it at
+`../cli/target/release/docket-ship`).
 
 The revision clouds mark what changed since this browser's last visit
 (kept in local storage; the dashboard has no accounts). On a first visit

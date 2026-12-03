@@ -1,0 +1,43 @@
+#!/bin/sh
+# Runs the docket-ship binary this plugin pins to its own version (D-0018):
+# the copy the plugin's hook downloaded and verified into the cache, else a
+# `docket-ship` on PATH whose --version matches. Exits 4 when neither is
+# there, so skills can say the binary is not ready.
+
+# A launcher found on PATH while probing for the real binary (this one, or
+# another plugin version's) answers "not here" instead of probing again.
+if [ -n "${DOCKET_SHIP_PROBING:-}" ]; then exit 4; fi
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+version=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$here/../.claude-plugin/plugin.json" | head -n 1)
+
+exe=docket-ship
+case "$(uname -s)" in
+  Darwin) cache="${HOME:-}/Library/Caches" ;;
+  MINGW* | MSYS* | CYGWIN*)
+    exe=docket-ship.exe
+    cache="${LOCALAPPDATA:-}"
+    if [ -n "$cache" ] && command -v cygpath > /dev/null 2>&1; then cache=$(cygpath -u "$cache"); fi
+    ;;
+  *)
+    case "${XDG_CACHE_HOME:-}" in
+      /*) cache="$XDG_CACHE_HOME" ;;
+      *) cache="${HOME:-}/.cache" ;;
+    esac
+    ;;
+esac
+
+cached="$cache/docket-ship/$version/$exe"
+if [ -n "$version" ] && [ -n "$cache" ] && [ -x "$cached" ]; then
+  exec "$cached" "$@"
+fi
+
+if [ -n "$version" ] && command -v docket-ship > /dev/null 2>&1; then
+  found=$(DOCKET_SHIP_PROBING=1 docket-ship --version 2> /dev/null)
+  if [ "$found" = "docket-ship $version" ]; then
+    exec docket-ship "$@"
+  fi
+fi
+
+echo "docket-ship: the docket-ship $version binary is not ready yet. The plugin downloads it when Claude Code starts; to install it yourself, run: cargo install docket-ship --version $version" >&2
+exit 4

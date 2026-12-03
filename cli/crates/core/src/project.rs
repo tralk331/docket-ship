@@ -16,7 +16,7 @@ pub const CONFIG: &str = "docket-ship.cfg";
 pub const INDEX: &str = "INDEX.md";
 pub const CONVENTIONS: &str = "CONVENTIONS.md";
 /// The rules `init` copies into a project, compiled in (D-0016).
-pub const BUNDLED_CONVENTIONS: &[u8] = include_bytes!("../../../CONVENTIONS.md");
+pub const BUNDLED_CONVENTIONS: &[u8] = include_bytes!("../CONVENTIONS.md");
 
 pub const OPEN_TICKET: [&str; 2] = ["open", "doing"];
 /// Optional ticket fields for teams (D-0014). A missing priority means normal.

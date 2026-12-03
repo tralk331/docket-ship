@@ -23,7 +23,7 @@ docket-ship keeps a project's docs consistent across projects and over time. Doc
 
 The product has four parts:
 
-- `cli/docket_ship.py`: one stdlib-only Python file that creates, checks, indexes and exports docs.
+- `docket-ship`: one Rust binary that creates, checks, indexes and exports docs, built from a core library that also compiles to WebAssembly for the dashboard.
 - A Claude Code plugin: the `/decide`, `/ticket`, `/docs-audit` and `/docs-migrate` skills, plus a hook that runs `check` after every doc edit.
 - The **team dashboard** (T-0011, T-0012): a self-hosted, read-only web view of every project's specs, decisions and tickets. It answers four questions across all of a team's projects: what is open, what is in progress, what is blocked, and what was decided recently.
 - A **public site** (T-0014): presents the doc model, the plugin install and the self-hosted dashboard to teams.
@@ -40,7 +40,7 @@ The dashboard only reads the repos. It has no database of its own, no two-way sy
 
 ## Operating Context
 
-- **Data flow (D-0010, D-0011):** the dashboard is configured with a list of git repos (URL, branch, and credentials for private repos). For each repo it clones or pulls, runs `docket_ship.py export --json`, and stores the latest result. It reads nothing from the repos except that export, and its data is only as fresh as its last pull.
+- **Data flow (D-0010, D-0011):** the dashboard is configured with a list of git repos (URL, branch, and credentials for private repos). For each repo it clones or pulls, runs `docket-ship export --json`, and stores the latest result. It reads nothing from the repos except that export, and its data is only as fresh as its last pull.
 - **Dashboard views (spec `docs/spec/dashboard.md`):**
   - **Projects:** one row per repo, with open and doing ticket counts, check errors and warnings, and the last pull time.
   - **Tickets:** every open ticket across projects, filterable by project, status, spec, assignee, priority and label, sorted by priority, with `blocked_by` chains.
@@ -63,7 +63,7 @@ The dashboard only reads the repos. It has no database of its own, no two-way sy
   - Open tickets sort by status (`doing` first), then priority, then id.
 - **Export contract (spec `docs/spec/export.md`):** the dashboard's only input. It holds a `format` version, the conventions version, the tool version, `docs` (each with its header keys, `path` and `cites`), `issues` from the checker (`path`, `line`, `level`, `message`), and `people`.
 - **Read-only:** there is no editing in the dashboard. If editing is ever added, it must produce a commit or pull request, never a database row (D-0010).
-- **CLI:** offline-first with no dependencies, Python 3.8+. The dashboard needs Python wherever it runs the export.
+- **CLI:** offline-first, one binary with no runtime dependencies, released for macOS, Linux and Windows. The Claude Code plugin downloads its pinned version; the dashboard runs the export through the core's WebAssembly build (T-0020).
 - **Dashboard stack:** a Solid 2.0 fullstack scaffold (`@solidjs/vite-plugin`, file routing, server functions, valibot env) in `docket-ship-dashboard/`. It is still the template's demo code (users, counter, session login).
 - **Open:**
   - `docs/spec/distribution.md` puts the dashboard at `dashboard/`, but the scaffold lives in `docket-ship-dashboard/`. One of them needs reconciling.

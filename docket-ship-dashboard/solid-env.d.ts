@@ -21,8 +21,7 @@ declare module 'virtual:solid-env/server' {
     : string;
   const env: {
     readonly "DASHBOARD_CONFIG": __Out<__Schema["server"]["DASHBOARD_CONFIG"]>;
-    readonly "DOCKET_SHIP_CLI": __Out<__Schema["server"]["DOCKET_SHIP_CLI"]>;
-    readonly "PYTHON": __Out<__Schema["server"]["PYTHON"]>;
+    readonly "DOCKET_SHIP_BIN": __Out<__Schema["server"]["DOCKET_SHIP_BIN"]>;
     readonly "DASHBOARD_SOURCE": __Out<__Schema["server"]["DASHBOARD_SOURCE"]>;
     readonly "GH_APP_CLIENT_ID": __Out<__Schema["server"]["GH_APP_CLIENT_ID"]>;
     readonly "GH_APP_CLIENT_SECRET": __Out<__Schema["server"]["GH_APP_CLIENT_SECRET"]>;

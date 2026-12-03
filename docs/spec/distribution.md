@@ -3,7 +3,7 @@ id: distribution
 type: spec
 title: How docket-ship is packaged and installed
 status: active
-summary: A monorepo whose cli/ folder holds the Rust workspace (core library, binary, WebAssembly build), CONVENTIONS.md and the plugin; projects keep a copy of the conventions and a docket-ship.cfg.
+summary: A monorepo whose cli/ folder holds the Rust workspace (core library with the conventions, binary, WebAssembly build) and the plugin; tagged releases publish the binaries; projects keep a copy of the conventions and a docket-ship.cfg.
 ---
 
 # Packaging and installation
@@ -35,9 +35,31 @@ four functions its caller passes in (read, list, exists, is-folder) and only
 reads. The crates, the binary's `--version` and the plugin's
 `plugin.json` share one version [D-0019].
 
-`cli/CONVENTIONS.md` is compiled into the binary, so the binary and its rules
-always travel together. The binary is released for macOS, Linux and Windows
-on GitHub releases and through `cargo install docket-ship`.
+The conventions, `cli/crates/core/CONVENTIONS.md`, live in the core crate and
+are compiled into it, so the binary and its rules always travel together and
+the crate publishes on its own.
+
+## Releases [D-0018]
+
+Pushing the tag `v<version>` runs `.github/workflows/release.yml`. It refuses
+a tag that differs from the crates' or `plugin.json`'s version, runs the
+tests, and builds the binary for five platforms, each published on the
+GitHub release as one file:
+
+| Asset | Platform |
+| ----- | -------- |
+| `docket-ship-linux-x64`, `docket-ship-linux-arm64` | Linux, statically linked (musl) |
+| `docket-ship-macos-arm64`, `docket-ship-macos-x64` | macOS |
+| `docket-ship-windows-x64.exe` | Windows, also on ARM through emulation |
+
+A binary of 4 MiB or more fails the release, since the plugin downloads
+through Claude Code, which caps a response at that size. The release also
+carries `checksums.sha256` (`sha256sum` output for the five files), and the
+workflow commits the same file to `main` as `cli/bin/checksums.sha256` for
+the plugin to verify against. With a `CARGO_REGISTRY_TOKEN` secret set, it
+then publishes `docket-ship-core` and `docket-ship` to crates.io, so
+`cargo install docket-ship` builds the same version; `docket-ship-wasm` is
+not published.
 
 ## In a project [D-0010] [D-0005]
 

@@ -5,9 +5,11 @@ description: Record a decision in a docket-ship project and update every spec it
 
 # Record a decision
 
-**Running docket-ship:** the script is `docket_ship.py`, two folders above this
-skill's base directory. Run it with `python3`, or `python` / `py -3` on Windows,
-from the project root. Below, `ds` means that command. If the project has no
+**Running docket-ship:** the launcher is `bin/docket-ship` in the folder two
+above this skill's base directory (`bin\docket-ship.cmd` from PowerShell or
+cmd). Run it from the project root. Below, `ds` means that command. If it
+exits with code 4, the binary is not ready yet: tell the user what it printed
+and stop, without editing docs by hand instead. If the project has no
 `docket-ship.cfg`, offer `ds init` and stop until the user agrees.
 
 Read `docs/CONVENTIONS.md` and `docs/INDEX.md` first if they aren't in context.

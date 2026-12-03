@@ -17,7 +17,7 @@ The plugin lives in `cli/`, and the repo root holds its marketplace [D-0012]:
 | `cli/skills/<name>/SKILL.md` | The four skills |
 | `cli/hooks/hooks.json`, `cli/hooks/register.ts` | The check-after-edit hook, which also fetches the binary |
 | `cli/bin/docket-ship`, `cli/bin/docket-ship.cmd` | Launchers that run the binary [D-0018] |
-| `cli/bin/checksums.sha256` | SHA-256 of each platform's binary for this version [D-0018] |
+| `cli/bin/checksums.sha256` | SHA-256 of each platform's binary for this version, committed by the release [D-0018] |
 
 ## Skills
 
@@ -42,7 +42,10 @@ the GitHub release `v<version>`.
   for this platform is missing, downloads it from that release in the
   background.
 - It compares the download's SHA-256 with `cli/bin/checksums.sha256`. A
-  mismatch is deleted, logged to the debug log, and never run.
+  mismatch is logged to the debug log and never written to the cache, so it
+  can never run. Without a checksum for the platform it downloads nothing.
+- It writes the binary under a temporary name and renames it into place, so
+  the cache holds a whole, verified binary or none.
 - The cache is `docket-ship/<version>/` in the OS cache folder:
   `$XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on macOS,
   `%LOCALAPPDATA%` on Windows.
@@ -56,9 +59,10 @@ the GitHub release `v<version>`.
 
 - It acts after a successful call on a `.md` file under a `docs/` folder,
   except `INDEX.md`.
-- It runs `docket-ship --from <file> check --fix` through the launcher
-  [D-0016] [D-0018].
+- It runs `docket-ship --from <file> check --fix` with the binary the
+  launchers would choose [D-0016] [D-0018], calling it directly so the
+  file's path never passes through a shell.
 - It adds the report to the result's `context`, and only when the check isn't
-  clean. Exit code 3 (not a docket-ship project), exit code 4 (binary not ready),
+  clean. Exit code 3 (not a docket-ship project), no binary ready yet,
   or a failed run
   adds nothing; a failed run is logged to the debug log.

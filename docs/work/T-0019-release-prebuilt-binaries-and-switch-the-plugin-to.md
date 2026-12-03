@@ -2,7 +2,7 @@
 id: T-0019
 type: ticket
 title: Release prebuilt binaries and switch the plugin to them
-status: open
+status: doing
 summary: Build the binary for macOS, Linux and Windows in CI, publish it on GitHub releases and crates.io, and have the plugin download, verify and run its pinned version.
 specs: [distribution, plugin]
 decisions: [D-0016, D-0018]
@@ -29,3 +29,16 @@ blocked_by: [T-0018]
   line names `docket-ship`, and `docket_ship.py`, its tests and the
   Python-comparison test (`cli/crates/docket-ship/tests/compare.rs`) are
   removed.
+
+## Notes
+
+- Built: the release workflow, the launchers, the hook's download and
+  verification (tested in `cli/hooks/register.test.ts`), the skills, the
+  README and the removal of the Python tool. Nothing is released yet.
+- Left: push `v0.4.0` and check the release, the committed checksums and
+  `cargo install`; then try the plugin on a fresh machine per OS, offline,
+  and with a tampered download. crates.io needs the `CARGO_REGISTRY_TOKEN`
+  secret.
+- The hook runs the binary directly instead of through a launcher, so a file
+  path never passes through `cmd`'s quoting; it chooses the binary by the
+  launchers' rule.

@@ -1,5 +1,5 @@
-// Runs `docket_ship.py export --json`, the only way the dashboard reads a
-// repo (D-0011). Server-only.
+// Runs `docket-ship export --json`, the only way the dashboard reads a repo
+// (D-0011). Server-only.
 import 'server-only';
 
 import { execFile } from 'node:child_process';
@@ -18,7 +18,7 @@ export class ExportError extends Error {}
 
 function firstLine(err: unknown): string {
   const e = err as { stderr?: string; message?: string; code?: string | number };
-  if (e.code === 'ENOENT') return `Could not start ${env.PYTHON}. Set PYTHON to a Python 3.8+ executable.`;
+  if (e.code === 'ENOENT') return `Could not start ${env.DOCKET_SHIP_BIN}. Set DOCKET_SHIP_BIN to the docket-ship binary.`;
   const text = (e.stderr?.trim() || e.message || String(err)).split('\n').filter(Boolean);
   return text[text.length - 1] ?? 'The export failed.';
 }
@@ -29,10 +29,11 @@ function firstLine(err: unknown): string {
  * a downloaded repo is read.
  */
 export async function runExport(root: string, opts: { exact?: boolean } = {}): Promise<ExportResult> {
-  const cli = path.resolve(env.DOCKET_SHIP_CLI);
-  const args = opts.exact ? [cli, '--root', root, 'export', '--json'] : [cli, 'export', '--json'];
+  // A bare name is looked up on PATH; anything with a folder is a path.
+  const bin = /[\\/]/.test(env.DOCKET_SHIP_BIN) ? path.resolve(env.DOCKET_SHIP_BIN) : env.DOCKET_SHIP_BIN;
+  const args = opts.exact ? ['--root', root, 'export', '--json'] : ['export', '--json'];
   try {
-    const { stdout } = await run(env.PYTHON, args, {
+    const { stdout } = await run(bin, args, {
       cwd: root,
       timeout: 60_000,
       maxBuffer: 64 * 1024 * 1024,

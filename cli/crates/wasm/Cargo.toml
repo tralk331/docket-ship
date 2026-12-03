@@ -5,6 +5,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+# Built from source by the dashboard (D-0017), never published.
+publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]

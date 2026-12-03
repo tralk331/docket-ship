@@ -5,6 +5,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+keywords = ["docs", "adr", "specs", "decisions", "tickets"]
+categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
 docket-ship-core.workspace = true
