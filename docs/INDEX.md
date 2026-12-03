@@ -9,6 +9,7 @@
 - [distribution](spec/distribution.md) · active · How docket-ship is packaged and installed — A monorepo whose cli/ folder holds the Rust workspace (core library with the conventions, binary, WebAssembly build) and the plugin; tagged releases publish the binaries; projects keep a copy of the conventions and a docket-ship.cfg. · open: T-0019
 - [export](spec/export.md) · active · The JSON export — docket-ship export --json prints every doc's header, links and the check results; it is the only interface for other tools.
 - [plugin](spec/plugin.md) · active · The Claude Code plugin — Four skills (decide, ticket, docs-audit, docs-migrate) and a hook that checks docs after every edit. · open: T-0019
+- [site](spec/site.md) · draft · The public site — A home page that presents docket-ship to teams, docs with a getting started guide, and a link to the demo dashboard; Solid 2 in site/, sharing the dashboard's design. · open: T-0014
 - [ticket-fields](spec/ticket-fields.md) · draft · Ticket fields for teams — Optional assignee, priority and labels on tickets; assignees come from the people list in docket-ship.cfg, labels are free and listed in the index.
 
 ## Decisions
@@ -41,7 +42,7 @@ Superseded or rejected: [D-0002](decisions/D-0002-keep-docs-as-files-in-the-proj
 
 - [T-0019](work/T-0019-release-prebuilt-binaries-and-switch-the-plugin-to.md) · doing · Release prebuilt binaries and switch the plugin to them · specs: distribution, plugin · blocked by: T-0018
 - [T-0012](work/T-0012-package-the-dashboard-for-self-hosting.md) · open · Package the dashboard for self-hosting · specs: dashboard · blocked by: T-0011
-- [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · blocked by: T-0011
+- [T-0014](work/T-0014-build-the-public-site.md) · open · Build the public site · specs: site · blocked by: T-0011
 
 17 closed (`docket-ship list tickets --status done`).
 

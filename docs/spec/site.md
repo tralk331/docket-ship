@@ -1,0 +1,84 @@
+---
+id: site
+type: spec
+title: The public site
+status: draft
+summary: A home page that presents docket-ship to teams, docs with a getting started guide, and a link to the demo dashboard; Solid 2 in site/, sharing the dashboard's design.
+---
+
+# The public site
+
+The site presents the doc model, the Claude Code plugin and the self-hosted
+dashboard to small teams [D-0009] [D-0013]. It is a Solid 2 app in `site/`,
+a workspace of the repo's npm workspace, and takes its tokens, fonts and
+generic parts from `@docket-ship/ui` [D-0024]. Its pages hold no
+per-visitor data.
+
+## Routes
+
+| Route | Page |
+| ----- | ---- |
+| `/` | Home |
+| `/docs` | Redirects to `/docs/getting-started` |
+| `/docs/<page>` | One docs page (below) |
+
+The masthead on every page holds the wordmark (home), **Docs**, **Dashboard**
+(the demo dashboard at `https://dashboard.docketship.app`, opening in the same
+tab) and **GitHub**. The demo asks visitors to sign in with GitHub and pick
+their own repos [D-0015], and the site says so next to its link.
+
+## Home
+
+One column of framed sheets on the film ground, at most 72rem wide. Each
+section is a sheet with a Label head, in this order:
+
+| Section | Holds |
+| ------- | ----- |
+| Hero | Headline, a two-sentence lede, **Get started** (the filled button) and **See the dashboard**. Beside it from `lg` up, under it below: a sheet with real `docket-ship check` output |
+| Why it exists | The author's story in first person: the same problems with tracking progress and decisions on project after project, and why that led to keeping them in the repo |
+| The doc model | A three-cell title block (Spec, Decision, Ticket): what each holds and how it changes, and one line on how they link by id |
+| The checker | A register of what `check` catches, one row each, linking to the checks page |
+| Claude Code | The install command, the four skills as register rows, the hook in one sentence |
+| The dashboard | The four questions it answers, three facts (read-only, self-hosted, no accounts), a screenshot of it on this repo's docs, links to the demo and to the hosting guide, and a line saying the demo asks for GitHub sign-in |
+| Install | Two columns: in Claude Code, and anywhere else; then three commands and a link to getting started |
+
+The footer lists Docs, Dashboard, GitHub, Releases, the license and the
+current version.
+
+## Docs
+
+A sidebar of pages under Label-style group heads, then the page at most 68ch
+wide. Below `lg` the sidebar becomes a "Contents" disclosure under the
+masthead. Each page ends with previous and next links and "Edit this page on
+GitHub".
+
+| Group | Page | Route |
+| ----- | ---- | ----- |
+| Start | Getting started | `getting-started` |
+| Start | The doc model | `doc-model` |
+| Guides | The Claude Code plugin | `plugin` |
+| Guides | Moving existing docs | `migrate` |
+| Guides | Working as a team | `teams` |
+| Guides | Checking docs in CI | `ci` |
+| Guides | Hosting the dashboard | `dashboard` |
+| Reference | Doc headers | `headers` |
+| Reference | Commands | `commands` |
+| Reference | Configuration | `configuration` |
+| Reference | What check verifies | `checks` |
+
+The reference pages are built from the files that already state those facts,
+so the site cannot drift from the tool: Doc headers and Commands from the
+"Frontmatter" and "Commands" sections of `cli/crates/core/CONVENTIONS.md`,
+and What check verifies from `docs/spec/checks.md`, with its decision ids
+linked to the repo.
+
+## Voice
+
+- Plain, short sentences that state facts, as in the README and the
+  conventions. No marketing adjectives.
+- No em dashes. Use a full stop, a colon or a comma.
+- Commands, paths and ids in code formatting.
+- Command output shown on the site is real output of the current release.
+- No invented numbers, adopters or quotes.
+- First person only in the author's story; everywhere else the site
+  describes the tool.

@@ -25,8 +25,8 @@ The product has four parts:
 
 - `docket-ship`: one Rust binary that creates, checks, indexes and exports docs, built from a core library that also compiles to WebAssembly for the dashboard.
 - A Claude Code plugin: the `/decide`, `/ticket`, `/docs-audit` and `/docs-migrate` skills, plus a hook that runs `check` after every doc edit.
-- The **team dashboard** (T-0011, T-0012): a self-hosted, read-only web view of every project's specs, decisions and tickets. It answers four questions across all of a team's projects: what is open, what is in progress, what is blocked, and what was decided recently.
-- A **public site** (T-0014): presents the doc model, the plugin install and the self-hosted dashboard to teams.
+- The **team dashboard** (spec `docs/spec/dashboard.md`; packaging in T-0012): a self-hosted, read-only web view of every project's specs, decisions and tickets. It answers four questions across all of a team's projects: what is open, what is in progress, what is blocked, and what was decided recently.
+- A **public site** (spec `docs/spec/site.md`, T-0014): presents the doc model, the plugin install and the self-hosted dashboard to teams, with docs and a getting started guide. It links to the demo dashboard at `https://dashboard.docketship.app`.
 
 The dashboard succeeds when someone who never opens the repo knows the state of every project, and when an engineer can see blocked chains and recent decisions across repos without cloning each one.
 
@@ -36,13 +36,16 @@ The repo is the tracker. Tickets, specs and decisions are markdown files in each
 
 Teams mostly use Jira, Linear or GitHub Issues instead. Those trackers keep work in a separate database that drifts away from the code and the docs. docket-ship replaces them for teams who want docs and work in one place.
 
+**Why it exists:** its author worked on many projects and ran into the same problems each time, tracking progress and keeping track of what was decided and why. docket-ship is the fix for that. The public site tells this story in the author's own voice instead of citing a pilot project.
+
 The dashboard only reads the repos. It has no database of its own, no two-way sync and no write path, so it cannot disagree with them.
 
 ## Operating Context
 
-- **Data flow (D-0010, D-0011):** the dashboard is configured with a list of git repos (URL, branch, and credentials for private repos). For each repo it clones or pulls, runs `docket-ship export --json`, and stores the latest result. It reads nothing from the repos except that export, and its data is only as fresh as its last pull.
+- **Data flow (D-0010, D-0011, D-0021):** a self-hosted dashboard is configured with a list of local checkouts in `dashboard.config.json`. Every `refreshMinutes` it exports each one as it is on disk, through the core's WebAssembly build (D-0017, D-0020), and keeps the result in memory. It never clones, fetches or pulls: keeping checkouts current is the host's job. Its data is as fresh as its last read.
+- **The demo (D-0015):** `https://dashboard.docketship.app` runs on Vercel with no repo list of its own. Visitors sign in with GitHub and pick repos the docket-ship GitHub App can read (read-only Contents); the dashboard reads each at its branch's commit. Signed-out visitors see the sign-in step. Tokens live in an encrypted cookie; there are still no accounts.
 - **Dashboard views (spec `docs/spec/dashboard.md`):**
-  - **Projects:** one row per repo, with open and doing ticket counts, check errors and warnings, and the last pull time.
+  - **Projects:** one row per repo, with open and doing ticket counts, check errors and warnings, branch, commit and the last read time.
   - **Tickets:** every open ticket across projects, filterable by project, status, spec, assignee, priority and label, sorted by priority, with `blocked_by` chains.
   - **Decisions:** recent decisions across projects, newest first, with what they supersede.
   - **Project:** one repo's index, showing specs with their open tickets, decisions and tickets.
@@ -63,33 +66,31 @@ The dashboard only reads the repos. It has no database of its own, no two-way sy
   - Open tickets sort by status (`doing` first), then priority, then id.
 - **Export contract (spec `docs/spec/export.md`):** the dashboard's only input. It holds a `format` version, the conventions version, the tool version, `docs` (each with its header keys, `path` and `cites`), `issues` from the checker (`path`, `line`, `level`, `message`), and `people`.
 - **Read-only:** there is no editing in the dashboard. If editing is ever added, it must produce a commit or pull request, never a database row (D-0010).
-- **CLI:** offline-first, one binary with no runtime dependencies, released for macOS, Linux and Windows. The Claude Code plugin downloads its pinned version; the dashboard runs the export through the core's WebAssembly build (T-0020).
-- **Dashboard stack:** a Solid 2.0 fullstack scaffold (`@solidjs/vite-plugin`, file routing, server functions, valibot env) in `docket-ship-dashboard/`. It is still the template's demo code (users, counter, session login).
-- **Open:**
-  - `docs/spec/distribution.md` puts the dashboard at `dashboard/`, but the scaffold lives in `docket-ship-dashboard/`. One of them needs reconciling.
-  - The scaffold's session login conflicts with "no accounts" (D-0013), so it should go unless a decision changes that.
+- **CLI:** offline-first, one binary with no runtime dependencies, released for macOS, Linux and Windows (current release v0.5.0). The Claude Code plugin downloads its pinned version and verifies it against committed SHA-256 sums; the dashboard runs the export through the core's WebAssembly build (D-0020).
+- **Web stack:** Solid 2.0 with `@solidjs/vite-plugin` (streaming SSR, file routing, server functions, valibot env) and Tailwind CSS v4. The repo root is an npm workspace: the dashboard in `docket-ship-dashboard/`, the site in `site/`, and `packages/ui` (`@docket-ship/ui`), which holds the shared tokens, fonts, base styles and generic parts as source (D-0024). Both apps take their look from it.
 
 ## Brand Commitments
 
 - **Name:** `docket-ship`, always lowercase and hyphenated (D-0006).
 - **Voice:** follows the README and CONVENTIONS: plain, short sentences that state facts. No marketing adjectives. Commands and ids appear in code formatting, and docs cite decision ids for their claims.
-- No logo or visual identity exists yet. `docket-ship-dashboard/src/logo.svg` and `favicon.ico` are the Solid template's defaults, not brand assets.
+- **Visual identity:** "The Drawing Register" in `DESIGN.md`, implemented in `packages/ui` and shared by the dashboard and the site. There is no logo; the wordmark is the name set in Archivo.
+- **Site copy:** no em dashes; first person only for the author's own story.
 
 ## Evidence on Hand
 
-- **This repo's own docs (`docs/`):** 6 specs, 14 decisions and 15 tickets, all real data in the export format. They are a ready dataset for the dashboard and for the site's "dashboard running on a real project" requirement (T-0014).
+- **This repo's own docs (`docs/`):** 7 specs, 24 decisions and 20 tickets, all real data in the export format. They are a ready dataset for the dashboard and for the site's "dashboard running on a real project" requirement (T-0014).
 - **The taskwyre-web pilot (T-0002):**
   - Seven existing docs became 9 specs, 29 decisions and 13 tickets, with `check` passing.
   - An agent's entry point dropped from about 90k characters of docs to an 8.5k index plus the specs it needs.
-  - This is a real, citable result.
+  - This is a real result, but the public site does not cite it or name the project; it tells the author's story instead (see Positioning).
 - **Missing:** there are no customer testimonials, team adopters, usage numbers, pricing or hosted-version commitments. Future work must not invent them.
 
 ## Product Principles
 
-1. **The repo is the source of truth.** The dashboard shows what git says, as of the last pull, and never suggests it can change or override the repo.
+1. **The repo is the source of truth.** The dashboard shows what git says, as of its last read, and never suggests it can change or override the repo.
 2. **Both readers, one view.** Pages must make sense to a lead who has never opened the repo, while staying exact enough for an engineer who knows every id.
 3. **Answer the four questions first.** Open, in progress, blocked and recently decided, across projects, come before anything else.
-4. **Freshness and health are visible.** The last pull time and check errors or warnings are part of the truth and are not hidden.
+4. **Freshness and health are visible.** The last read time, the commit read and check errors or warnings are part of the truth and are not hidden.
 5. **Nothing extra to run or sign into.** Self-hosted, no accounts, no dependencies added to the CLI. A team member without the dashboard loses nothing.
 
 ## Accessibility & Inclusion

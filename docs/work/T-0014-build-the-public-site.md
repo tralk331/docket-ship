@@ -4,7 +4,7 @@ type: ticket
 title: Build the public site
 status: open
 summary: A site in site/ that presents the CLI, the plugin and the self-hosted dashboard to teams.
-specs: []
+specs: [site]
 decisions: [D-0009, D-0013, D-0024]
 blocked_by: [T-0011]
 ---
