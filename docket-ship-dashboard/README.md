@@ -54,7 +54,8 @@ For each repo the
 server exports the project (D-0011) at the nearest folder at or above `path`
 holding `docket-ship.cfg`, reading only files inside that folder, and keeps
 the result in memory, re-reading at most every `refreshMinutes`. It never
-writes to a repo and does not pull yet (T-0011). The config file's location
+writes to a repo and never pulls: keep the checkouts current yourself, for
+example with a scheduled `git pull` (D-0021). The config file's location
 can be overridden with `DASHBOARD_CONFIG`.
 
 The revision clouds mark what changed since this browser's last visit

@@ -16,14 +16,15 @@ across all of the team's projects.
 
 ## Where the data comes from [D-0010] [D-0011]
 
-- The dashboard is configured with a list of git repos (URL, branch, and
-  credentials when the repo is private).
-- For each repo it clones or pulls, exports the checkout, and stores the
-  latest result.
+- The self-hosted dashboard is configured with a list of local checkouts
+  (`dashboard.config.json`: name, path, and optional links to the repo's web
+  host). Every `refreshMinutes` it exports each checkout as it is on disk,
+  with its branch and commit, and keeps the latest result. It never clones,
+  fetches or pulls; keeping checkouts current is the host's job [D-0021].
 - It exports by calling the Rust core's WebAssembly build in-process, handing
   it the repo's files through the core's file interface: reads below a local
   checkout's root that refuse any path outside it, or a downloaded repo held
-  in memory. It needs no Python and starts no process, so it runs on
+  in memory. The export needs no Python and starts no process, so it runs on
   serverless hosts such as Vercel [D-0017].
 - Its build compiles that module from `cli/` with `cargo` and `wasm-bindgen`,
   whose version must match `cli/Cargo.lock`, into a git-ignored folder; on
@@ -35,7 +36,7 @@ across all of the team's projects.
 
 | View | Shows |
 | ---- | ----- |
-| Projects | One row per repo: open and doing ticket counts, check errors and warnings, last pull time |
+| Projects | One row per repo: open and doing ticket counts, check errors and warnings, branch, commit and last read time [D-0021] |
 | Tickets | Every open ticket across projects, filterable by project, status, spec, assignee, priority and label, sorted by priority, with `blocked_by` chains [D-0014] |
 | Decisions | Recent decisions across projects, newest first, with what they supersede |
 | Project | One repo's index: specs with their open tickets, decisions, tickets |

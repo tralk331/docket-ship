@@ -2,7 +2,7 @@
 id: T-0017
 type: ticket
 title: Keep the export inside the project root for untrusted repos
-status: open
+status: doing
 summary: The core refuses docs or code paths in docket-ship.cfg that resolve outside the project root, and doc path checks treat such paths as missing.
 specs: [checks, dashboard]
 decisions: [D-0015, D-0016, D-0017]
