@@ -47,7 +47,7 @@ the GitHub release `v<version>`.
 - It writes the binary under a temporary name and renames it into place, so
   the cache holds a whole, verified binary or none.
 - The cache is `docket-ship/<version>/` in the OS cache folder:
-  `$XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on macOS,
+  `XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on macOS,
   `%LOCALAPPDATA%` on Windows.
 - The launchers run the cached binary. Without one, they run `docket-ship`
   from `PATH` when its `--version` matches; otherwise they exit with code 4

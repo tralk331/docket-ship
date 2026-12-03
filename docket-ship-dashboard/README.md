@@ -87,10 +87,23 @@ visitor on the server:
 | `POST /auth/repos` | Saves the picked repos into the cookie |
 | `POST /auth/logout` | Revokes the token and clears the cookie |
 
-The app needs read-only **Contents** (and the default **Metadata**), the
-callback URL `{origin}/auth/callback` (add `http://localhost:3000/auth/callback`
-for development), expiring user tokens, and no webhook. Set the variables in
-`.env.example`'s demo block.
+Register the app under GitHub → Settings → Developer settings → GitHub Apps:
+
+| Setting | Value |
+| ------- | ----- |
+| Callback URL | `{origin}/auth/callback`; add `http://localhost:3000/auth/callback` for development |
+| Expire user authorization tokens | On |
+| Request user authorization (OAuth) during installation | On, so installing the app brings the visitor back to `/connect` signed in (`src/routes/auth/callback.ts`) |
+| Webhook | Off |
+| Repository permissions | **Contents** read-only (and the default **Metadata**) |
+| Where can it be installed | Any account, so visitors can install it on their own repos |
+
+The app's page gives `GH_APP_CLIENT_ID` (the Client ID, not the App ID) and
+`GH_APP_CLIENT_SECRET` (generate one); `GH_APP_SLUG` is the name in
+`https://github.com/apps/<slug>`, which the install link needs.
+`SESSION_SECRET` is any random string of 32 or more characters, such as
+`node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+All five are required in this mode; see `.env.example`'s demo block.
 
 ### Deploying the demo on Vercel
 
@@ -107,7 +120,10 @@ In the Vercel project:
 
 - **Root Directory:** `docket-ship-dashboard`, with "Include files outside
   the root directory in the Build Step" on, since the build compiles `../cli`.
-- **Framework Preset:** Other; leave the build and output settings empty.
+- **Framework Preset:** Other. **Build Command:** `npm run vercel-build`
+  (Vercel picks it up on its own, but naming it removes doubt). Leave the
+  output directory and install command at their defaults: Vercel reads
+  `.vercel/output` as is.
 - **Node.js version:** the function runs on the version the build uses.
 - **Environment variables:** `DASHBOARD_SOURCE=github`, `GH_APP_CLIENT_ID`,
   `GH_APP_CLIENT_SECRET`, `GH_APP_SLUG` and `SESSION_SECRET`. Set

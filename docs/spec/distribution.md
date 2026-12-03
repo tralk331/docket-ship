@@ -13,7 +13,7 @@ summary: A monorepo whose cli/ folder holds the Rust workspace (core library wit
 | Path | Holds |
 | ---- | ----- |
 | `cli/` | The tool's Cargo workspace, its conventions, tests and the Claude Code plugin [D-0016] |
-| `dashboard/` | The team dashboard (see [dashboard](./dashboard.md)) |
+| `docket-ship-dashboard/` | The team dashboard (see [dashboard](./dashboard.md)) |
 | `site/` | The public site |
 | `docs/` | These docs, for the whole repo |
 
