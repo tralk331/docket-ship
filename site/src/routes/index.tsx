@@ -1,5 +1,5 @@
 import { Meta, Title } from '@solidjs/meta';
-import { For } from 'solid-js';
+import { For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { BUTTON, ColumnHead, Label } from '@docket-ship/ui';
 
@@ -8,6 +8,7 @@ import CopyCommand from '../components/CopyCommand';
 import Footer from '../components/Footer';
 import HeroDrawing from '../components/HeroDrawing';
 import Masthead from '../components/Masthead';
+import { isFirstView, markShown } from '../first-view';
 import { DASHBOARD_URL, PLUGIN_INSTALL, RELEASES_URL } from '../links';
 
 // The home page (docs/spec/site.md): the hero drawing, then one framed sheet
@@ -18,16 +19,44 @@ const LINK = 'font-medium text-register underline decoration-register/45 hover:d
 const CODE = 'font-mono text-[0.8125em]';
 const LEAD = 'text-[1.25rem] font-medium leading-normal tracking-[-0.005em] md:text-[1.375rem]';
 
-/** One section of the page: a sheet with its Label in the head band. */
-function Sheet(props: { id: string; label: string; children: JSX.Element }) {
+/**
+ * One section of the page, drawn as a plan-chest drawer: the head band is
+ * the drawer front, its label in a card holder. A drawer below the fold is
+ * shut once the page is live and slides open when it comes into view
+ * (App.css, `.drawer-*`). One already on screen, one scrolled past without
+ * being seen, and every drawer on a later view, with reduced motion or
+ * without scripts, is simply open.
+ */
+function Sheet(props: { id: string; label: string; animate: boolean; children: JSX.Element }) {
+  let section: HTMLElement | undefined;
+  onSettled(() => {
+    const el = section;
+    if (!el || !props.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.dataset.drawer = 'shut';
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.dataset.drawer = 'open';
+        // Jumped past (an anchor, End, a fast flick): open it without motion.
+        else if (entry.boundingClientRect.top < 0) el.dataset.drawer = 'open-still';
+        else return;
+        watch.disconnect();
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  });
   return (
-    <section aria-labelledby={props.id} class="mt-12 border-[1.5px] border-graphite bg-sheet md:mt-16">
-      <div class="flex h-10 items-center border-b border-rule bg-titleblock px-5 md:px-8">
-        <h2 id={props.id}>
+    <section ref={(el) => (section = el)} aria-labelledby={props.id} class="mt-12 md:mt-16">
+      <div class="relative z-10 flex h-12 items-center border-[1.5px] border-graphite bg-titleblock px-5 md:px-8">
+        <h2 id={props.id} class="drawer-card">
           <Label class="text-[0.8125rem]!">{props.label}</Label>
         </h2>
       </div>
-      <div class="px-5 py-7 md:px-8 md:py-10">{props.children}</div>
+      <div class="drawer-cavity">
+        <div class="drawer-sheet bg-sheet px-5 py-7 md:px-8 md:py-10">{props.children}</div>
+      </div>
     </section>
   );
 }
@@ -91,6 +120,8 @@ docket-ship new decision "Use Postgres" --affects storage
 docket-ship check`;
 
 export default function Home() {
+  const first = isFirstView();
+  onSettled(() => markShown());
   return (
     <>
       <Title>docket-ship: your repo is the tracker</Title>
@@ -104,7 +135,7 @@ export default function Home() {
           aria-labelledby="hero"
           class={[
             WIDTH,
-            'grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 pt-10 md:pt-14 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]',
+            'grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 pt-10 md:pt-14 xl:overflow-clip xl:pb-2 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]',
           ]}
         >
           <div class="max-w-[40rem] xl:pt-6">
@@ -128,27 +159,26 @@ export default function Home() {
               </a>
             </p>
           </div>
-          <HeroDrawing />
+          <HeroDrawing still={!first} />
         </section>
 
         <div class={WIDTH}>
-          <Sheet id="why" label="Why it exists">
+          <Sheet animate={first} id="problem" label="The problem">
             <div class="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-5 lg:grid-cols-2">
               <p class={[LEAD, 'max-w-[34ch]']}>
-                I've worked on a lot of projects, and the same problems kept coming up on every one. It was hard to tell
-                what was in progress and what was left. Decisions got made and then lost, and later nobody could say why
-                things were the way they were.
+                On most projects it's hard to tell what is in progress and what is left. Decisions get made in a meeting
+                or a chat thread and then lost, and later nobody can say why the code works the way it does.
               </p>
               <p class="max-w-[60ch] text-[1.0625rem] leading-relaxed lg:pt-1.5">
-                The tracker was part of the problem. It keeps work in a database next to the code, the design lives
-                somewhere else again, and over time they stop matching. So I made docket-ship to keep all of it in the
-                repo. A decision lands in the same commit as the code it caused, <code class={CODE}>git log</code> is
-                the history, and a branch carries its own tickets.
+                The tracker is part of the problem. It keeps work in a database next to the code, the design lives
+                somewhere else again, and over time they stop matching. docket-ship keeps all of it in the repo. A
+                decision lands in the same commit as the code it caused, <code class={CODE}>git log</code> is the
+                history, and a branch carries its own tickets.
               </p>
             </div>
           </Sheet>
 
-          <Sheet id="model" label="Three kinds of doc">
+          <Sheet animate={first} id="model" label="Three kinds of doc">
             <p class={[LEAD, 'max-w-[44ch]']}>
               Docs go stale when one file has to hold the design, its history and the to-do list. docket-ship gives each
               of those its own kind of doc.
@@ -179,7 +209,7 @@ export default function Home() {
             </p>
           </Sheet>
 
-          <Sheet id="checker" label="What check catches">
+          <Sheet animate={first} id="checker" label="What check catches">
             <div class="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-2">
               <div>
                 <p class={[LEAD, 'max-w-[40ch]']}>
@@ -209,7 +239,7 @@ export default function Home() {
             </div>
           </Sheet>
 
-          <Sheet id="claude-code" label="Built for Claude Code">
+          <Sheet animate={first} id="claude-code" label="Built for Claude Code">
             <div class="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-2">
               <div>
                 <p class={LEAD}>One command installs the plugin:</p>
@@ -249,7 +279,7 @@ export default function Home() {
             </div>
           </Sheet>
 
-          <Sheet id="dashboard" label="The dashboard">
+          <Sheet animate={first} id="dashboard" label="The dashboard">
             <div class="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
               <div>
                 <p class={[LEAD, 'max-w-[44ch]']}>
@@ -294,7 +324,7 @@ export default function Home() {
             </div>
           </Sheet>
 
-          <Sheet id="install" label="Install">
+          <Sheet animate={first} id="install" label="Install">
             <div class="grid grid-cols-[minmax(0,1fr)] gap-px bg-titleblock md:grid-cols-2">
               <div class="bg-sheet pb-8 md:pr-8">
                 <h3 class="text-lg font-semibold">In Claude Code</h3>

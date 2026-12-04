@@ -238,7 +238,7 @@ The design hook and detector run on this project, so every new surface is checke
 
 **Key Characteristics:**
 - Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs and buttons, and the round drafting marks (balloons and leader dots).
-- Leader lines (1.5px graphite, orthogonal, ending in a dot) join a reference to its target, as on a drawing; the site's only motion moment is those leaders drawing once on load.
+- Leader lines (1.5px graphite, orthogonal, ending in a dot) join a reference to its target, as on a drawing. The site moves like a plan chest: its drawings slide out of drawers (see Motion).
 - Title blocks as `<dl>` cell grids divided by 1px rules, never as stat cards.
 - Condensed uppercase labels from Archivo's own width axis; JetBrains Mono for ids and paths.
 - Revision red reserved for markup: clouds, delta triangles, held-by, trouble values and notes, always with words.
@@ -262,7 +262,7 @@ A cool, nearly colourless drafting palette: graphite greys on film, one blue for
 - **Graphite Soft** (`graphite-soft`): labels, dates, branch and commit, meta lines, context lines, secondary notes, warning notes, label tags, ids not in the repository, and the titles of superseded or rejected decisions and closed tickets.
 - **Graphite Faint** (`graphite-faint`): defined for inert, unbuilt navigation; no surface uses it now that every view is built. Not for readable content.
 - **Rule** (`rule`): the 1px dividers between title-block cells, table-head and group-head rules, idle filter-select and label-tag borders, the underline of quiet links, dashed warning-note borders, the scrollbar thumb.
-- **Title-block Grey** (`titleblock`): column-head bands, row dividers inside lists, tab hover; on the site also the head band of every drawn sheet and section sheet, docs table heads, the border of code blocks on film, and the hover fill of page-list items, the Copy button and previous/next links.
+- **Title-block Grey** (`titleblock`): column-head bands, row dividers inside lists, tab hover; on the site also the head band of every drawn sheet and the front of every section drawer, docs table heads, the border of code blocks on film, and the hover fill of page-list items, the Copy button and previous/next links.
 
 ### Browser surfaces
 The site declares `color-scheme: light` and a `theme-color` of sheet white, so the browser's own chrome stays in the drawing's colours. Its favicon is the system in 32px: a sheet-white sheet in a 2px graphite frame on film, with a register-blue leader jogging out of it to a dot.
@@ -302,7 +302,7 @@ The same families and roles, set larger for reading at a distance. The dashboard
 - **Site body** (400, 1.0625rem, 1.625, max 60 to 68ch): running text on the home page and a docs page's description under its title. Lists and fact values beside it use 0.9375rem.
 - **Doc title** (600, 2rem, 1.25, -0.02em): a docs page's `h1`, and the docs index heading.
 - **Doc body** (400, 1rem, 1.65): docs prose, its measure set by the 42rem article (about 72ch). `h2` 700 at 1.25rem (-0.01em, 1.35), `h3` 700 at 1rem.
-- **Site label** (the Label at 0.8125rem): the head band of a home section sheet. Every other label on the site, drawn sheets and docs included, keeps 0.6875rem.
+- **Site label** (the Label at 0.8125rem): the front of a home section drawer. Every other label on the site, drawn sheets and docs included, keeps 0.6875rem.
 - **Sheet title** (600, 1.0625rem) with a 0.75rem graphite-soft subline: the title row of a drawn doc sheet. Spec lines and title-block values in a drawn sheet use 0.875rem.
 
 ### Named Rules
@@ -325,7 +325,7 @@ The other views draw on one sheet each, capped at 72rem (the document page at 56
 ### The public site
 Every site page sits in an 84rem column with the same 20px / 32px page padding as the dashboard, under the shared masthead and over a footer.
 
-**Home.** The hero is a grid: from 1280px a 22rem copy column beside the drawing, 48px apart; below that the copy (max 40rem) sits above the drawing. The drawing places its sheets absolutely from 1024px (the spec 380px wide at left, a 300px column at right holding the decision and the ticket, a check strip under the spec and the notes sheet under the ticket, 28px gaps) so leaders can run across the gap between them. Below 1024px the drawing is a single 30rem column, the sheets stacked decision, spec, ticket and joined by 48px vertical leaders. Each section after the hero is a full-width section sheet, 48px apart (64px from 768px), its body padded 28px by 20px (40px by 32px from 768px). Inside, sections split into two columns from 1024px, 48px apart: a lead paragraph or drawing on one side, a list, register or picture on the other.
+**Home.** The hero is a grid: from 1280px a 22rem copy column beside the drawing, 48px apart; below that the copy (max 40rem) sits above the drawing. The drawing places its sheets absolutely from 1024px (the spec 380px wide at left, a 300px column at right holding the decision and the ticket, a check strip under the spec and the notes sheet under the ticket, 28px gaps) so leaders can run across the gap between them. Below 1024px the drawing is a single 30rem column, the sheets stacked decision, spec, ticket and joined by 48px vertical leaders. Each section after the hero is a full-width section drawer, 48px apart (64px from 768px), its body padded 28px by 20px (40px by 32px from 768px). Inside, sections split into two columns from 1024px, 48px apart: a lead paragraph or drawing on one side, a list, register or picture on the other.
 
 **Fixed rows.** A drawn doc sheet's rows have fixed heights (head 36px, title 64px, spec line 44px, title block 56px, frame 1.5px), so a leader lands on a row's middle by arithmetic, not by measuring the page. A new drawing keeps these heights or adds a row height of its own; it never lets a row grow with its text (text truncates instead).
 
@@ -358,7 +358,7 @@ Plain and flat, on the sheet-white masthead with a 2px graphite base rule.
 The one filled control, shared by both apps (sign-in and connect on the dashboard, Get started on the site): register-blue fill, white semibold 0.875rem, 3px corners, 8px by 16px. Hover turns the fill graphite in 150ms. The site sets it at 0.9375rem, 10px by 20px. One per view region; a second action beside it is a register-blue underlined link, never a second button.
 
 ### Motion
-**The One Drawing Moment Rule.** The system moves in two ways only. Everywhere, state changes are a 150ms colour change: text, fill, border and underline colour; the outline colour of a target sheet; and the one transform, the docs Contents chevron turning 90° in 150ms as it opens (instantly under reduced motion). Once, on the site's hero drawing, each leader line draws on page load from its reference to its target: a clip-path reveal over 700ms on an exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`), the second leader 200ms after the first. The sheets are there from the start and never animate; only the line is drawn. Under `prefers-reduced-motion` nothing draws: the leaders are simply there. Nothing else enters, scrolls in, fades or loops.
+**The Plan Chest Rule.** The site's drawings are kept in a plan chest, and opening a drawer is its only spatial motion. **The hero pull** (once per visit, from 1280px): the drawing slides out from under the masthead's 2px rule as two drawers, the spec's column first and the right-hand column 140ms later, over 900ms on `cubic-bezier(0.16, 1, 0.3, 1)`, cut at the masthead's edge. Once the sheets have landed, each leader draws from its reference to its target (a clip-path reveal over 700ms on the same curve, starting at 720ms and 920ms). The copy column never moves. Below 1280px the sheets are still, and from 1024px only the leaders draw. **The section drawers**, quieter than the pull: a home section below the fold is shut once the page is live, its slot under the front hatched and its sheet cut away. When the section reaches the top three quarters of the window it opens once: the sheet's edge sweeps down over the hatch in 550ms on the same curve while the text moves at most 12rem. A section on screen at load, one jumped past (an anchor, End, a fast flick), and every section on a later view of the page is simply open; print shows every drawer open. **The Contents drawer:** the docs Contents menu on a phone opens by height in 350ms and shuts in 200ms. **Everything else** is a 150ms colour change: text, fill, border and underline colour, a target sheet's outline, and the Contents chevron's turn (instant under reduced motion). Under `prefers-reduced-motion` nothing moves or draws: drawers are open, leaders are drawn, and the colour changes remain. Nothing fades, loops or replays.
 
 ### Drawn doc sheet (site)
 A spec, decision or ticket drawn as a sheet, so the home page shows the doc model rather than describing it. 1.5px graphite frame, sheet white, square, rows at fixed heights (see Layout):
@@ -374,8 +374,8 @@ A spec, decision or ticket drawn as a sheet, so the home page shows the doc mode
 - **Pointing at a reference:** hovering or focusing an id in the drawing turns its leader, dot and balloon register blue and outlines the target sheet in 2px register blue, 3px out, both as 150ms colour changes.
 - **Broken leader:** a reference to a doc the repository does not have is a dashed 1.5px revision-red leader, without a dot, running to a dashed red outline where the missing sheet would be: a head with the Label and the red mono id, and "Not in this repo." in graphite soft. The checker's real output follows on film with only the error line red.
 
-### Section sheet (site home)
-Each section of the home page is one sheet: 1.5px graphite frame, then a 40px title-block-grey head band (1px rule below) holding the section's `h2` as a Site label, then the body. The label in the band is the heading; nothing sits above a heading as a tag.
+### Section drawer (site home)
+Each section of the home page is a plan-chest drawer. **The front:** a 48px title-block-grey band in a 1.5px graphite frame, holding the section's `h2` as a Site label inside a card holder (a 1px rule-grey frame on sheet white, 4px by 16px, with a 3px rule-grey rivet dot at each end). **The cavity** below it: 1.5px graphite sides and bottom, clipping its sheet, its ground a -45° hatch of 1px rule-grey lines 9px apart that shows only while the drawer is shut or opening. **The sheet** inside is sheet white, padded 28px by 20px (40px by 32px from 768px). The label in the front is the heading; nothing sits above a heading as a tag. How a drawer opens is in Motion.
 
 ### Facts row
 A ruled row of short facts: a `<dl>` grid with 1px rule gaps and rules above and below, one to three columns. Each cell (16px, 20px across from 768px) is a Label over a 0.9375rem value, with an optional mono 0.75rem graphite-soft foot pinned to the bottom (an example id or path; not a link, so not blue). Facts in words, never numbers dressed as KPIs.
@@ -499,5 +499,5 @@ Focus is a 2px register-blue outline, 2px offset, 1px radius, on every focusable
 - **Don't** round anything that holds content beyond 3px, and keep 3px for tabs, the filled button and page-list items; selects and label tags are square. Circles are for drafting marks only (balloons and leader dots).
 - **Don't** use revision red for anything that is not a change or a problem, and never let colour alone carry a state.
 - **Don't** use register blue for emphasis or headings; it is for references and the current location.
-- **Don't** add motion beyond the One Drawing Moment Rule: 150ms colour changes (and the Contents chevron's turn) everywhere, the hero leaders drawing once on load, and nothing at all under reduced motion. No entrances, scroll reveals or animated sheets.
+- **Don't** add motion beyond the Plan Chest Rule: the hero pull and leader draw once per visit, each section drawer opening once, the Contents drawer, and 150ms colour changes. No fades, parallax, loops or replays, and nothing moves under reduced motion.
 - **Don't** put a label above a heading as an eyebrow or kicker; a section's name is its heading, set in the sheet's head band.

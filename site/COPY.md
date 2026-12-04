@@ -39,20 +39,19 @@ Caption: The checker runs after every doc edit in Claude Code, and in CI.
 
 Notes: 1 The spec cites the decision. 2 The ticket names its spec.
 
-### Why I made it
+### The problem
 
-Label: WHY IT EXISTS
+Label: THE PROBLEM
 
-I've worked on a lot of projects, and the same problems kept coming up on
-every one. It was hard to tell what was in progress and what was left.
-Decisions got made and then lost, and later nobody could say why things
-were the way they were.
+On most projects it's hard to tell what is in progress and what is left.
+Decisions get made in a meeting or a chat thread and then lost, and later
+nobody can say why the code works the way it does.
 
-The tracker was part of the problem. It keeps work in a database next to the
+The tracker is part of the problem. It keeps work in a database next to the
 code, the design lives somewhere else again, and over time they stop
-matching. So I made docket-ship to keep all of it in the repo. A decision
-lands in the same commit as the code it caused, `git log` is the history,
-and a branch carries its own tickets.
+matching. docket-ship keeps all of it in the repo. A decision lands in the
+same commit as the code it caused, `git log` is the history, and a branch
+carries its own tickets.
 
 ### The doc model
 

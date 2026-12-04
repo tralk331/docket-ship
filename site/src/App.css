@@ -78,14 +78,44 @@
     outline-color: var(--color-register);
   }
 
-  /* The one motion moment: each leader draws once on load, from the
-     reference to its target. The sheets are there from the start. */
+  /* Motion: the plan chest. The home page's drawings are kept in drawers,
+     and opening one is the only spatial motion on the site. Everything
+     else is the 150ms colour change. With reduced motion every drawer is
+     simply open and every leader simply drawn.
+
+     1. The hero (from 1280px, where the drawing has its own column): the
+        drawing slides out from under the masthead's edge as two drawers,
+        the spec's column first, then the leaders draw between them. */
+  .leader {
+    animation-delay: var(--leader-delay, 0ms);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .leader[data-from='left'] {
-      animation: leader-from-left 700ms var(--ease-out-expo) both;
+      animation-name: leader-from-left;
     }
     .leader[data-from='right'] {
-      animation: leader-from-right 700ms var(--ease-out-expo) both;
+      animation-name: leader-from-right;
+    }
+    .leader[data-from] {
+      animation-duration: 700ms;
+      animation-timing-function: var(--ease-out-expo);
+      animation-fill-mode: both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 80rem) {
+    .drawing [data-column] {
+      animation: drawer-pull 900ms var(--ease-out-expo) both;
+    }
+    .drawing [data-column='right'] {
+      animation-delay: 140ms;
+    }
+    .drawing .leader {
+      animation-delay: calc(720ms + var(--leader-delay, 0ms));
+    }
+  }
+  @keyframes drawer-pull {
+    from {
+      transform: translateY(calc(-1 * var(--drawer-travel)));
     }
   }
   @keyframes leader-from-left {
@@ -102,6 +132,91 @@
     }
     to {
       clip-path: inset(-4px -4px -4px -4px);
+    }
+  }
+
+  /* 2. The home sections: each is a drawer. Its head band is the drawer
+     front, its label in a card holder. A drawer below the fold starts shut,
+     its slot hatched as a drawing shows a cut, and the sheet slides out
+     from behind the front once, when the section comes into view
+     (index.tsx sets data-drawer). Without scripts, with reduced motion,
+     or already on screen at load, a drawer is simply open. */
+  .drawer-card {
+    position: relative;
+    display: inline-flex;
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--color-rule);
+    background: var(--color-sheet);
+  }
+  .drawer-card::before,
+  .drawer-card::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 50%;
+    background: var(--color-rule);
+  }
+  .drawer-card::before {
+    left: 5px;
+  }
+  .drawer-card::after {
+    right: 5px;
+  }
+  .drawer-cavity {
+    overflow: clip;
+    border-inline: 1.5px solid var(--color-graphite);
+    border-bottom: 1.5px solid var(--color-graphite);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--color-rule) 55%, transparent) 0 1px,
+      transparent 1px 9px
+    );
+  }
+  /* Shut, the sheet sits a little way up behind the front and is cut
+     away entirely; opening, its edge sweeps down over the hatch while the
+     text itself moves at most 12rem. Quieter and shorter than the hero. */
+  [data-drawer='shut'] .drawer-sheet {
+    transform: translateY(calc(-1 * min(100%, 12rem)));
+    clip-path: inset(0 0 100% 0);
+  }
+  [data-drawer='open'] .drawer-sheet {
+    /* An inset to interpolate to: from a clip to none would jump. */
+    clip-path: inset(0);
+    transition:
+      transform 550ms var(--ease-out-expo),
+      clip-path 550ms var(--ease-out-expo);
+  }
+  @media print {
+    [data-drawer='shut'] .drawer-sheet {
+      transform: none;
+      clip-path: none;
+    }
+  }
+  /* A return to the home page shows the hero settled. */
+  .drawing[data-still] [data-column],
+  .drawing[data-still] .leader {
+    animation: none;
+  }
+
+  /* 3. The docs Contents menu on a phone slides open like a drawer, and
+     shuts faster than it opens. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+    .contents-drawer::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 200ms var(--ease-out-expo),
+        content-visibility 200ms allow-discrete;
+    }
+    .contents-drawer[open]::details-content {
+      block-size: auto;
+      transition-duration: 350ms;
     }
   }
 

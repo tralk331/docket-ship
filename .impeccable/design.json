@@ -222,7 +222,7 @@
       },
       "site-label": {
         "displayName": "Site label",
-        "purpose": "Public site only: the Label in a home section sheet's head band."
+        "purpose": "Public site only: the Label in a home section drawer's front."
       }
     },
     "shadows": [],
@@ -235,17 +235,32 @@
       {
         "name": "chevron-turn",
         "value": "transform 150ms cubic-bezier(0.4, 0, 0.2, 1); rotate(90deg) when open",
-        "purpose": "The docs Contents disclosure chevron. The only transform."
+        "purpose": "The docs Contents disclosure chevron; instant under reduced motion."
       },
       {
         "name": "ease-out-expo",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The leader draw on the site hero."
+        "purpose": "Every spatial motion on the site: the hero pull, the leader draw, the section drawers and the Contents drawer."
+      },
+      {
+        "name": "hero-pull",
+        "value": "transform translateY(-(drawing height + 160px)) to 0, 900ms ease-out-expo, right column delayed 140ms, clipped at the masthead edge; from 1280px, once per visit; none under prefers-reduced-motion",
+        "purpose": "The focal moment: the hero drawing slides out of the plan chest from under the masthead."
       },
       {
         "name": "leader-draw",
-        "value": "clip-path inset reveal from the reference end, 700ms ease-out-expo, once on load; second leader delayed 200ms; none under prefers-reduced-motion",
-        "purpose": "The one motion moment: each hero leader draws from its reference to its target. Sheets never animate."
+        "value": "clip-path inset reveal from the reference end, 700ms ease-out-expo, after the pull (720ms and 920ms from 1280px; 0 and 200ms from 1024px); none under prefers-reduced-motion",
+        "purpose": "Each hero leader draws from its reference to its target once the sheets have landed."
+      },
+      {
+        "name": "section-drawer",
+        "value": "shut: translateY(-min(100%, 12rem)) + clip-path inset(0 0 100% 0); open: none + inset(0), 550ms ease-out-expo, once, when the section reaches the top 75% of the window; open without motion if on screen at load, jumped past, on a later view, in print or under prefers-reduced-motion",
+        "purpose": "Each home section opens like a plan-chest drawer, its sheet's edge sweeping down over the hatched slot."
+      },
+      {
+        "name": "contents-drawer",
+        "value": "::details-content block-size 0 to auto, 350ms open, 200ms close, ease-out-expo, interpolate-size: allow-keywords; none under prefers-reduced-motion",
+        "purpose": "The docs Contents menu on a phone opens like a drawer."
       }
     ],
     "breakpoints": [
@@ -440,7 +455,7 @@
     "overview": "The dashboard reads like an engineering drawing set laid out on a light table. Each project is a sheet: a framed rectangle with a name row, a title block of labelled cells, a revision table of decisions, and a list of change notices for open tickets. Graphite ink on drawing film carries everything; register blue marks what you can follow (navigation, ids, the current view); revision red is the drafter's markup pen and appears only where something changed or is in trouble. The other views are the same drawing set seen another way: Tickets and Decisions are single long registers drawn on one sheet, Projects is a register of sheets, and each project and each document gets its own title block.\n\nDensity is that of a working document, not a marketing page: 13px rows, 11px condensed caps labels, cells divided by hairline rules, no decoration beyond the frame. Structure comes from rules and cell grids, never from cards, shadows or tinted panels. The system refuses the tracker dashboard of KPI tiles, rounded cards and status pills.\n\nThe public site (`site/`) is the same drawing set at the scale of a drawing table. Its home page is a general arrangement drawing of a doc set: a spec, the decision it cites and the ticket that builds it, drawn as sheets and joined by leader lines at their ids, then one framed sheet per section of the page. The docs are pages of one sheet each beside a page list. Both apps take their tokens, fonts and generic parts from `packages/ui` (D-0024), so a rule here holds in both unless it names one app.\n\nThe design hook and detector run on this project, so every new surface is checked against these rules as it is written.",
     "keyCharacteristics": [
       "Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs and buttons, and the round drafting marks (balloons and leader dots).",
-      "Leader lines (1.5px graphite, orthogonal, ending in a dot) join a reference to its target, as on a drawing; the site's only motion moment is those leaders drawing once on load.",
+      "Leader lines (1.5px graphite, orthogonal, ending in a dot) join a reference to its target, as on a drawing. The site moves like a plan chest: its drawings slide out of drawers (see Motion).",
       "Title blocks as `<dl>` cell grids divided by 1px rules, never as stat cards.",
       "Condensed uppercase labels from Archivo's own width axis; JetBrains Mono for ids and paths.",
       "Revision red reserved for markup: clouds, delta triangles, held-by, trouble values and notes, always with words.",
@@ -483,8 +498,8 @@
         "section": "elevation"
       },
       {
-        "name": "The One Drawing Moment Rule",
-        "body": "The system moves in two ways only. Everywhere, state changes are a 150ms colour change: text, fill, border and underline colour; the outline colour of a target sheet; and the one transform, the docs Contents chevron turning 90° in 150ms as it opens. Once, on the site's hero drawing, each leader line draws on page load from its reference to its target: a clip-path reveal over 700ms on an exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`), the second leader 200ms after the first. The sheets are there from the start and never animate; only the line is drawn. Under `prefers-reduced-motion` nothing draws: the leaders are simply there. Nothing else enters, scrolls in, fades or loops.",
+        "name": "The Plan Chest Rule",
+        "body": "The site's drawings are kept in a plan chest, and opening a drawer is its only spatial motion. **The hero pull** (once per visit, from 1280px): the drawing slides out from under the masthead's 2px rule as two drawers, the spec's column first and the right-hand column 140ms later, over 900ms on `cubic-bezier(0.16, 1, 0.3, 1)`, cut at the masthead's edge. Once the sheets have landed, each leader draws from its reference to its target (a clip-path reveal over 700ms on the same curve, starting at 720ms and 920ms). The copy column never moves. Below 1280px the sheets are still, and from 1024px only the leaders draw. **The section drawers**, quieter than the pull: a home section below the fold is shut once the page is live, its slot under the front hatched and its sheet cut away. When the section reaches the top three quarters of the window it opens once: the sheet's edge sweeps down over the hatch in 550ms on the same curve while the text moves at most 12rem. A section on screen at load, one jumped past (an anchor, End, a fast flick), and every section on a later view of the page is simply open; print shows every drawer open. **The Contents drawer:** the docs Contents menu on a phone opens by height in 350ms and shuts in 200ms. **Everything else** is a 150ms colour change: text, fill, border and underline colour, a target sheet's outline, and the Contents chevron's turn (instant under reduced motion). Under `prefers-reduced-motion` nothing moves or draws: drawers are open, leaders are drawn, and the colour changes remain. Nothing fades, loops or replays.",
         "section": "components"
       }
     ],
@@ -508,7 +523,7 @@
       "**Don't** round anything that holds content beyond 3px, and keep 3px for tabs, the filled button and page-list items; selects and label tags are square. Circles are for drafting marks only (balloons and leader dots).",
       "**Don't** use revision red for anything that is not a change or a problem, and never let colour alone carry a state.",
       "**Don't** use register blue for emphasis or headings; it is for references and the current location.",
-      "**Don't** add motion beyond the One Drawing Moment Rule: 150ms colour changes (and the Contents chevron's turn) everywhere, the hero leaders drawing once on load, and nothing at all under reduced motion. No entrances, scroll reveals or animated sheets.",
+      "**Don't** add motion beyond the Plan Chest Rule: the hero pull and leader draw once per visit, each section drawer opening once, the Contents drawer, and 150ms colour changes. No fades, parallax, loops or replays, and nothing moves under reduced motion.",
       "**Don't** put a label above a heading as an eyebrow or kicker; a section's name is its heading, set in the sheet's head band."
     ]
   }

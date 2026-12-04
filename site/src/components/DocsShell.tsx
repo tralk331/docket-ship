@@ -50,7 +50,7 @@ export default function DocsShell(props: { current?: string; children: JSX.Eleme
     <>
       <Masthead current="Docs" />
       <div class="mx-auto grid max-w-[84rem] grid-cols-[minmax(0,1fr)] gap-x-10 px-5 md:px-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <details class="group mt-5 border-[1.5px] border-graphite bg-sheet lg:hidden">
+        <details class="contents-drawer group mt-5 border-[1.5px] border-graphite bg-sheet lg:hidden">
           <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
             Contents
             <svg

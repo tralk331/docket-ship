@@ -82,7 +82,7 @@ function Leader(props: { shape: LeaderShape }) {
         right: `${SIDE_W}px`,
         top: `${props.shape.top}px`,
         height: `${props.shape.height}px`,
-        'animation-delay': props.shape.delay ? `${props.shape.delay}ms` : undefined,
+        '--leader-delay': `${props.shape.delay ?? 0}ms`,
       }}
     >
       <span class="leader-dot" style={props.shape.dot} />
@@ -104,17 +104,20 @@ function Connector(props: { n: number }) {
   );
 }
 
-export default function HeroDrawing() {
+/** `still`: shown settled, as on a return to the page (no pull, no drawing). */
+export default function HeroDrawing(props: { still?: boolean }) {
   return (
     <figure
       aria-label="A drawing of a doc set: the orders spec cites decision D-0014, and ticket T-0031 names the orders spec."
+      data-still={props.still ? '' : undefined}
       class="drawing relative mx-auto w-full max-w-[30rem] lg:mx-0 lg:h-(--drawing-h) lg:max-w-none"
-      style={{ '--drawing-h': `${HEIGHT}px` }}
+      style={{ '--drawing-h': `${HEIGHT}px`, '--drawer-travel': `${HEIGHT + 160}px` }}
     >
       <div
         role="group"
         aria-label="Decision D-0014"
         data-target="1"
+        data-column="right"
         class={['border-[1.5px] border-graphite bg-sheet lg:right-(--sheet-right)', PLACED]}
         style={at(DECISION_TOP, 'right', SIDE_W)}
       >
@@ -134,6 +137,7 @@ export default function HeroDrawing() {
         role="group"
         aria-label="Spec orders"
         data-target="2"
+        data-column="left"
         class={['border-[1.5px] border-graphite bg-sheet lg:left-(--sheet-left)', PLACED]}
         style={at(0, 'left', SPEC_W)}
       >
@@ -165,6 +169,7 @@ export default function HeroDrawing() {
       <div
         role="group"
         aria-label="Ticket T-0031"
+        data-column="right"
         class={['border-[1.5px] border-graphite bg-sheet lg:right-(--sheet-right)', PLACED]}
         style={at(TICKET_TOP, 'right', SIDE_W)}
       >
@@ -185,6 +190,7 @@ export default function HeroDrawing() {
       <div
         role="group"
         aria-label="Check"
+        data-column="left"
         class={['mt-6 border-[1.5px] border-graphite bg-sheet lg:left-(--sheet-left) lg:mt-0', PLACED]}
         style={at(CHECK_TOP, 'left', SPEC_W)}
       >
@@ -202,6 +208,7 @@ export default function HeroDrawing() {
       <div
         role="group"
         aria-label="Notes"
+        data-column="right"
         class={['mt-6 border-[1.5px] border-graphite bg-sheet lg:right-(--sheet-right) lg:mt-0', PLACED]}
         style={at(NOTES_TOP, 'right', SIDE_W)}
       >

@@ -39,7 +39,7 @@ section is a sheet with a Label head, in this order:
 | Section | Holds |
 | ------- | ----- |
 | Hero | Headline, the lede, **Get started** (the filled button) and **See the dashboard**. Beside it from `xl` up, under it below: a drawing of one doc set (a spec, the decision it cites, the ticket that builds it) joined by leader lines at their ids, with the real `docket-ship check` output for that set |
-| Why it exists | The author's story in first person: the same problems with tracking progress and decisions on project after project, and why that led to keeping them in the repo |
+| The problem | The problem teams have with tracking progress and decisions (unclear status, lost reasons, a tracker that drifts from the code) and how keeping them in the repo answers it |
 | The doc model | A three-cell title block (Spec, Decision, Ticket): what each holds and how it changes, and one line on how they link by id |
 | The checker | A drawing of a ticket blocked by a ticket that doesn't exist, with the real error `check` prints for it, and a register of what `check` catches, one row each, linking to the checks page |
 | Claude Code | The install command, the four skills as register rows, the hook in one sentence |
@@ -84,5 +84,5 @@ linked to the repo.
 - Commands, paths and ids in code formatting.
 - Command output shown on the site is real output of the current release.
 - No invented numbers, adopters or quotes.
-- First person only in the author's story; everywhere else the site
-  describes the tool.
+- No first person. The site describes the problem and the tool, not its
+  author.

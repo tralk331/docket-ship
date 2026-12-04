@@ -36,7 +36,7 @@ The repo is the tracker. Tickets, specs and decisions are markdown files in each
 
 Teams mostly use Jira, Linear or GitHub Issues instead. Those trackers keep work in a separate database that drifts away from the code and the docs. docket-ship replaces them for teams who want docs and work in one place.
 
-**Why it exists:** its author worked on many projects and ran into the same problems each time, tracking progress and keeping track of what was decided and why. docket-ship is the fix for that. The public site tells this story in the author's own voice instead of citing a pilot project.
+**Why it exists:** its author worked on many projects and ran into the same problems each time, tracking progress and keeping track of what was decided and why. docket-ship is the fix for that. The public site describes these problems as ones most teams have, without first person, and doesn't cite a pilot project.
 
 The dashboard only reads the repos. It has no database of its own, no two-way sync and no write path, so it cannot disagree with them.
 
@@ -74,7 +74,7 @@ The dashboard only reads the repos. It has no database of its own, no two-way sy
 - **Name:** `docket-ship`, always lowercase and hyphenated (D-0006).
 - **Voice:** follows the README and CONVENTIONS: plain, short sentences that state facts. No marketing adjectives. Commands and ids appear in code formatting, and docs cite decision ids for their claims.
 - **Visual identity:** "The Drawing Register" in `DESIGN.md`, implemented in `packages/ui` and shared by the dashboard and the site. There is no logo; the wordmark is the name set in Archivo.
-- **Site copy:** no em dashes; first person only for the author's own story.
+- **Site copy:** no em dashes; no first person.
 
 ## Evidence on Hand
 
@@ -82,7 +82,7 @@ The dashboard only reads the repos. It has no database of its own, no two-way sy
 - **The taskwyre-web pilot (T-0002):**
   - Seven existing docs became 9 specs, 29 decisions and 13 tickets, with `check` passing.
   - An agent's entry point dropped from about 90k characters of docs to an 8.5k index plus the specs it needs.
-  - This is a real result, but the public site does not cite it or name the project; it tells the author's story instead (see Positioning).
+  - This is a real result, but the public site does not cite it or name the project; it describes the problem instead (see Positioning).
 - **Missing:** there are no customer testimonials, team adopters, usage numbers, pricing or hosted-version commitments. Future work must not invent them.
 
 ## Product Principles
