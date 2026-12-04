@@ -2,7 +2,7 @@
 id: site
 type: spec
 title: The public site
-status: draft
+status: active
 summary: A home page that presents docket-ship to teams, docs with a getting started guide, and a link to the demo dashboard; Solid 2 in site/, sharing the dashboard's design.
 ---
 
@@ -16,7 +16,8 @@ generic parts, the masthead included, from `@docket-ship/ui` [D-0024].
 Its pages hold no per-visitor data, so they are rendered once, at build
 time: the build renders every page through Solid's server renderer into
 static HTML that search engines read without running scripts, and each page
-hydrates in the browser. Serving the site needs no server.
+hydrates in the browser. Serving the site needs no server; it is served
+at `https://docketship.app`.
 
 ## Routes
 

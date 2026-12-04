@@ -5,10 +5,15 @@ into **specs** (the current design), **decisions** (frozen records, replaced
 instead of edited) and **tickets** (all unfinished work), linked by ids that a
 checker verifies.
 
+**Website and docs:** [docketship.app](https://docketship.app)
+
 | Folder | Holds |
 | ------ | ----- |
 | [cli/](cli/) | The `docket-ship` tool (a Rust workspace), its conventions and the Claude Code plugin |
 | [docs/](docs/INDEX.md) | This repo's own specs, decisions and tickets |
+| [site/](site/) | The public site at [docketship.app](https://docketship.app) |
+| [docket-ship-dashboard/](docket-ship-dashboard/) | The self-hosted dashboard |
+| [packages/ui/](packages/ui/) | Tokens, fonts and parts the site and the dashboard share |
 
 - **The format and rules:** [CONVENTIONS.md](cli/crates/core/CONVENTIONS.md). This is the
   file agents read, and `init` copies it into each project.
