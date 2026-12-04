@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T23:59:00Z",
+  "generatedAt": "2026-12-04T00:00:00Z",
   "title": "Design System: docket-ship",
   "extensions": {
     "colorMeta": {
@@ -199,14 +199,53 @@
       "id": {
         "displayName": "Id",
         "purpose": "Decision, ticket and spec ids in register blue; paths and commits in mono without the blue; ids not in the repository in graphite soft."
+      },
+      "site-display": {
+        "displayName": "Site display",
+        "purpose": "Public site only: the hero headline. 2.75rem, 3.5rem from 768px, 3.75rem from 1280px."
+      },
+      "site-lead": {
+        "displayName": "Site lead",
+        "purpose": "Public site only: a home section's opening paragraph. 1.25rem, 1.375rem from 768px."
+      },
+      "site-doc-title": {
+        "displayName": "Doc title",
+        "purpose": "Public site only: a docs page h1 and the docs index heading."
+      },
+      "site-body": {
+        "displayName": "Site body",
+        "purpose": "Public site only: running text on the home page; a docs page description."
+      },
+      "site-doc-body": {
+        "displayName": "Doc body",
+        "purpose": "Public site only: docs prose, measure set by the 42rem article."
+      },
+      "site-label": {
+        "displayName": "Site label",
+        "purpose": "Public site only: the Label in a home section sheet's head band."
       }
     },
     "shadows": [],
     "motion": [
       {
-        "name": "tab-hover",
-        "value": "color, background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Masthead tab hover fill. The only motion in the system."
+        "name": "colour-change",
+        "value": "color, background-color, border-color, text-decoration-color, outline-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Every state change in both apps: tab, button and link hover, page-list items, leader highlight, target-sheet outline."
+      },
+      {
+        "name": "chevron-turn",
+        "value": "transform 150ms cubic-bezier(0.4, 0, 0.2, 1); rotate(90deg) when open",
+        "purpose": "The docs Contents disclosure chevron. The only transform."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The leader draw on the site hero."
+      },
+      {
+        "name": "leader-draw",
+        "value": "clip-path inset reveal from the reference end, 700ms ease-out-expo, once on load; second leader delayed 200ms; none under prefers-reduced-motion",
+        "purpose": "The one motion moment: each hero leader draws from its reference to its target. Sheets never animate."
       }
     ],
     "breakpoints": [
@@ -221,6 +260,10 @@
       {
         "name": "lg",
         "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
       },
       {
         "name": "sheet-min",
@@ -257,11 +300,41 @@
         "name": "note-warning",
         "value": "1px dashed #9aa3ae",
         "purpose": "Warning note border."
+      },
+      {
+        "name": "footer-rule",
+        "value": "2px solid #2a2f36",
+        "purpose": "Site footer top."
+      },
+      {
+        "name": "leader",
+        "value": "1.5px solid currentColor (graphite; register blue when pointed at)",
+        "purpose": "Leader lines on the site drawings, with a 7px dot at the target."
+      },
+      {
+        "name": "leader-broken",
+        "value": "1.5px dashed #c0352b",
+        "purpose": "A leader to a doc that does not exist, and the outline of the missing sheet."
+      },
+      {
+        "name": "target-outline",
+        "value": "outline: 2px solid #2b5fa8; outline-offset: 3px",
+        "purpose": "The sheet a hovered or focused reference points at."
+      },
+      {
+        "name": "code-border",
+        "value": "1px solid #e4e8ee",
+        "purpose": "Code blocks and the copy-command block on film (site)."
       }
     ],
     "focus": {
       "value": "outline: 2px solid #2b5fa8; outline-offset: 2px; border-radius: 1px",
       "purpose": "Every focusable element."
+    },
+    "browser": {
+      "colorScheme": "light",
+      "themeColor": "#ffffff",
+      "favicon": "site/public/favicon.svg: a sheet in a 2px graphite frame on film with a register-blue leader and dot."
     }
   },
   "components": [
@@ -328,13 +401,46 @@
       "description": "Actions are register-blue underlined links; quiet links (project names, assignees) keep their text colour with a rule-grey underline.",
       "html": "<p class=\"ds-p\">This view does not exist. <a class=\"ds-link\" href=\"#\">Go to the register</a> · Project <a class=\"ds-quiet\" href=\"#\">docket-ship</a></p>",
       "css": ".ds-p { font-family: 'Archivo Variable', system-ui, sans-serif; font-size: 0.875rem; color: var(--color-graphite-soft, #565f6b); } .ds-link { font-weight: 500; color: var(--color-register, #2b5fa8); text-decoration: underline; text-underline-offset: 0.2em; } .ds-link:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; } .ds-quiet { color: var(--color-graphite, #2a2f36); text-decoration: underline; text-decoration-color: var(--color-rule, #9aa3ae); text-underline-offset: 0.2em; } .ds-quiet:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
+    },
+    {
+      "name": "Filled Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled control in both apps: register fill, white semibold, 3px; hover graphite. A second action is a link.",
+      "html": "<p class=\"ds-actions\"><a class=\"ds-btn\" href=\"#\">Get started</a><a class=\"ds-link\" href=\"#\">See the dashboard</a></p>",
+      "css": ".ds-actions { display: flex; align-items: center; gap: 24px; font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-btn { display: inline-block; padding: 10px 20px; border-radius: 3px; background: var(--color-register, #2b5fa8); color: #fff; font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: background-color 150ms; } .ds-btn:hover { background: var(--color-graphite, #2a2f36); } .ds-link { font-weight: 500; color: var(--color-register, #2b5fa8); text-decoration: underline; text-decoration-color: rgba(43,95,168,0.45); text-underline-offset: 0.2em; } .ds-link:hover { text-decoration-color: currentColor; } .ds-btn:focus-visible, .ds-link:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
+    },
+    {
+      "name": "Drawn Doc Sheet with Leader",
+      "kind": "custom",
+      "refersTo": "doc-sheet-head",
+      "description": "Site drawing: a spec sheet with fixed-height rows; pointing at its citation turns the leader, dot and balloon register blue and outlines the target sheet.",
+      "html": "<figure class=\"ds-draw\"><div class=\"ds-ds ds-spec\"><div class=\"ds-ds-head\"><span class=\"ds-label\">Spec</span><span class=\"ds-mono\">docs/spec/orders.md</span></div><div class=\"ds-ds-title\"><p>Orders</p><small>How a customer places an order</small></div><div class=\"ds-ds-line\"><span class=\"ds-label\">Payment</span><span>Orders take no payment.</span><a class=\"ds-ref\" href=\"#\">[D-0014]</a></div></div><div class=\"ds-lead\" aria-hidden=\"true\"><span class=\"ds-dot\"></span><span class=\"ds-ball\">1</span></div><div class=\"ds-ds ds-target\"><div class=\"ds-ds-head\"><span class=\"ds-label\">Decision</span><span class=\"ds-mono\">D-0014</span></div><div class=\"ds-ds-title\"><p>Orders take no payment in v1</p><small>Context, Decision, Consequences</small></div></div></figure>",
+      "css": ".ds-draw { display: flex; align-items: flex-start; font-family: 'Archivo Variable', system-ui, sans-serif; color: var(--color-graphite, #2a2f36); background: var(--color-film, #fbfcfd); padding: 16px; } .ds-ds { border: 1.5px solid var(--color-graphite, #2a2f36); background: #fff; width: 260px; flex-shrink: 0; } .ds-target { margin-top: 0; transition: outline-color 150ms; outline: 2px solid transparent; outline-offset: 3px; } .ds-ds-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 36px; box-sizing: border-box; padding: 0 12px; background: var(--color-titleblock, #e4e8ee); border-bottom: 1px solid var(--color-rule, #9aa3ae); } .ds-label { font-stretch: condensed; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-graphite-soft, #565f6b); } .ds-mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.75rem; color: var(--color-register, #2b5fa8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-ds-title { height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; } .ds-ds-title p { margin: 0; font-size: 1.0625rem; font-weight: 600; } .ds-ds-title small { font-size: 0.75rem; color: var(--color-graphite-soft, #565f6b); } .ds-ds-line { display: flex; align-items: center; gap: 12px; height: 44px; box-sizing: border-box; padding: 0 12px; border-top: 1px solid var(--color-titleblock, #e4e8ee); font-size: 0.875rem; } .ds-ref { margin-left: auto; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.75rem; color: var(--color-register, #2b5fa8); text-decoration: underline; text-decoration-color: rgba(43,95,168,0.4); text-underline-offset: 2px; } .ds-lead { position: relative; flex: 1; min-width: 48px; height: 120px; margin-top: 18px; color: var(--color-graphite, #2a2f36); transition: color 150ms; } .ds-lead::before { content: ''; position: absolute; left: 0; width: 50%; top: 0; bottom: 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; } .ds-lead::after { content: ''; position: absolute; left: 50%; right: 0; top: 0; border-top: 1.5px solid currentColor; } .ds-dot { position: absolute; right: 0; top: 0; width: 7px; height: 7px; margin: -3px -3.5px 0 0; border-radius: 50%; background: currentColor; } .ds-ball { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1.5px solid currentColor; border-radius: 50%; background: #fff; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.6875rem; font-weight: 600; } .ds-draw:has(.ds-ref:hover, .ds-ref:focus-visible) .ds-lead { color: var(--color-register, #2b5fa8); } .ds-draw:has(.ds-ref:hover, .ds-ref:focus-visible) .ds-target { outline-color: var(--color-register, #2b5fa8); } .ds-ref:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
+    },
+    {
+      "name": "Copy Command",
+      "kind": "input",
+      "refersTo": "copy-command",
+      "description": "A command on film with a Copy button behind a title-block rule; the word changes to Copied for two seconds.",
+      "html": "<div class=\"ds-copy\"><pre><code>/plugin install docket-ship</code></pre><button type=\"button\">Copy</button></div>",
+      "css": ".ds-copy { display: flex; align-items: stretch; max-width: 32rem; border: 1px solid var(--color-titleblock, #e4e8ee); background: var(--color-film, #fbfcfd); font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-copy pre { flex: 1; min-width: 0; margin: 0; padding: 12px 16px; overflow-x: auto; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.625; color: var(--color-graphite, #2a2f36); } .ds-copy button { flex-shrink: 0; padding: 0 16px; border: 0; border-left: 1px solid var(--color-titleblock, #e4e8ee); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--color-register, #2b5fa8); cursor: pointer; transition: background-color 150ms; } .ds-copy button:hover { background: var(--color-titleblock, #e4e8ee); } .ds-copy button:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
+    },
+    {
+      "name": "Docs Page List",
+      "kind": "nav",
+      "refersTo": "docs-nav-item",
+      "description": "The docs sidebar: Label group heads, page items with a title-block hover, the current page filled register blue like a tab.",
+      "html": "<nav class=\"ds-pl\" aria-label=\"Docs\"><h2><span class=\"ds-label\">Start</span></h2><ul><li><a href=\"#\" aria-current=\"page\">Getting started</a></li><li><a href=\"#\">The doc model</a></li></ul><h2><span class=\"ds-label\">Guides</span></h2><ul><li><a href=\"#\">The Claude Code plugin</a></li></ul></nav>",
+      "css": ".ds-pl { width: 14rem; font-family: 'Archivo Variable', system-ui, sans-serif; } .ds-pl h2 { margin: 20px 0 6px; padding: 0 12px; font-size: inherit; } .ds-pl h2:first-child { margin-top: 0; } .ds-label { font-stretch: condensed; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-graphite-soft, #565f6b); } .ds-pl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; } .ds-pl a { display: block; padding: 6px 12px; border-radius: 3px; font-size: 0.875rem; color: var(--color-graphite, #2a2f36); text-decoration: none; transition: color 150ms, background-color 150ms; } .ds-pl a:hover { background: var(--color-titleblock, #e4e8ee); } .ds-pl a[aria-current=page], .ds-pl a[aria-current=page]:hover { background: var(--color-register, #2b5fa8); color: #fff; font-weight: 600; } .ds-pl a:focus-visible { outline: 2px solid var(--color-register, #2b5fa8); outline-offset: 2px; border-radius: 1px; }"
     }
   ],
   "narrative": {
     "northStar": "The Drawing Register",
-    "overview": "The dashboard reads like an engineering drawing set laid out on a light table. Each project is a sheet: a framed rectangle with a name row, a title block of labelled cells, a revision table of decisions, and a list of change notices for open tickets. Graphite ink on drawing film carries everything; register blue marks what you can follow (navigation, ids, the current view); revision red is the drafter's markup pen and appears only where something changed or is in trouble. The other views are the same drawing set seen another way: Tickets and Decisions are single long registers drawn on one sheet, Projects is a register of sheets, and each project and each document gets its own title block.\n\nDensity is that of a working document, not a marketing page: 13px rows, 11px condensed caps labels, cells divided by hairline rules, no decoration beyond the frame. Structure comes from rules and cell grids, never from cards, shadows or tinted panels. The system refuses the tracker dashboard of KPI tiles, rounded cards and status pills.\n\nThe design hook and detector run on this project, so every new surface is checked against these rules as it is written.",
+    "overview": "The dashboard reads like an engineering drawing set laid out on a light table. Each project is a sheet: a framed rectangle with a name row, a title block of labelled cells, a revision table of decisions, and a list of change notices for open tickets. Graphite ink on drawing film carries everything; register blue marks what you can follow (navigation, ids, the current view); revision red is the drafter's markup pen and appears only where something changed or is in trouble. The other views are the same drawing set seen another way: Tickets and Decisions are single long registers drawn on one sheet, Projects is a register of sheets, and each project and each document gets its own title block.\n\nDensity is that of a working document, not a marketing page: 13px rows, 11px condensed caps labels, cells divided by hairline rules, no decoration beyond the frame. Structure comes from rules and cell grids, never from cards, shadows or tinted panels. The system refuses the tracker dashboard of KPI tiles, rounded cards and status pills.\n\nThe public site (`site/`) is the same drawing set at the scale of a drawing table. Its home page is a general arrangement drawing of a doc set: a spec, the decision it cites and the ticket that builds it, drawn as sheets and joined by leader lines at their ids, then one framed sheet per section of the page. The docs are pages of one sheet each beside a page list. Both apps take their tokens, fonts and generic parts from `packages/ui` (D-0024), so a rule here holds in both unless it names one app.\n\nThe design hook and detector run on this project, so every new surface is checked against these rules as it is written.",
     "keyCharacteristics": [
-      "Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs.",
+      "Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs and buttons, and the round drafting marks (balloons and leader dots).",
+      "Leader lines (1.5px graphite, orthogonal, ending in a dot) join a reference to its target, as on a drawing; the site's only motion moment is those leaders drawing once on load.",
       "Title blocks as `<dl>` cell grids divided by 1px rules, never as stat cards.",
       "Condensed uppercase labels from Archivo's own width axis; JetBrains Mono for ids and paths.",
       "Revision red reserved for markup: clouds, delta triangles, held-by, trouble values and notes, always with words.",
@@ -367,9 +473,19 @@
         "section": "typography"
       },
       {
+        "name": "The Same World Larger Rule",
+        "body": "The site scales sizes, never roles: its headline is still Archivo bold, its section names are still condensed labels, its ids are still mono. A site size never leaks into the dashboard.",
+        "section": "typography"
+      },
+      {
         "name": "The Drawn Not Lit Rule",
         "body": "Separate things with rules and frames. If a surface seems to need a shadow, it needs a frame or a divider instead.",
         "section": "elevation"
+      },
+      {
+        "name": "The One Drawing Moment Rule",
+        "body": "The system moves in two ways only. Everywhere, state changes are a 150ms colour change: text, fill, border and underline colour; the outline colour of a target sheet; and the one transform, the docs Contents chevron turning 90° in 150ms as it opens. Once, on the site's hero drawing, each leader line draws on page load from its reference to its target: a clip-path reveal over 700ms on an exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`), the second leader 200ms after the first. The sheets are there from the start and never animate; only the line is drawn. Under `prefers-reduced-motion` nothing draws: the leaders are simply there. Nothing else enters, scrolls in, fades or loops.",
+        "section": "components"
       }
     ],
     "dos": [
@@ -381,15 +497,19 @@
       "**Do** attach a word to every coloured state, as in the state vocabulary table.",
       "**Do** draw every view on a sheet: filter bar, title block, ruled column head, then rows on the shared 5.25rem id column.",
       "**Do** colour only the trouble word itself (\"open · held\": only \"held\" is red), and set non-accepted decision status in parentheses after the title.",
-      "**Do** keep filters in the URL and apply them on change; mark an active filter with a register-blue border."
+      "**Do** keep filters in the URL and apply them on change; mark an active filter with a register-blue border.",
+      "**Do** join a reference to its target with a 1.5px graphite orthogonal leader ending in a 7px dot, numbered by a balloon, and keep drawn sheet rows at their fixed heights so leaders land by arithmetic.",
+      "**Do** head every site section with a sheet's title-block-grey band holding its Label `h2`.",
+      "**Do** use the site display ramp only on the public site; the dashboard keeps its own sizes."
     ],
     "donts": [
       "**Don't** use KPI tiles, rounded cards or coloured status pills; states are words in a row, not badges.",
       "**Don't** add shadows, gradients or tinted panels to separate content; use rules and frames.",
-      "**Don't** round anything beyond 3px, and keep 3px for tabs; selects and label tags are square.",
+      "**Don't** round anything that holds content beyond 3px, and keep 3px for tabs, the filled button and page-list items; selects and label tags are square. Circles are for drafting marks only (balloons and leader dots).",
       "**Don't** use revision red for anything that is not a change or a problem, and never let colour alone carry a state.",
       "**Don't** use register blue for emphasis or headings; it is for references and the current location.",
-      "**Don't** add motion beyond the 150ms colour change on tab hover until a motion rule is recorded here."
+      "**Don't** add motion beyond the One Drawing Moment Rule: 150ms colour changes (and the Contents chevron's turn) everywhere, the hero leaders drawing once on load, and nothing at all under reduced motion. No entrances, scroll reveals or animated sheets.",
+      "**Don't** put a label above a heading as an eyebrow or kicker; a section's name is its heading, set in the sheet's head band."
     ]
   }
 }

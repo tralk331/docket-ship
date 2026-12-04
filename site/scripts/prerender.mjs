@@ -24,11 +24,21 @@ function write(file, html) {
   writeFileSync(target, html);
 }
 
-const { pages, dynamic } = pagePaths(listFiles(path.join(site, 'src/routes')));
-if (dynamic.length) {
-  console.error(`prerender: these routes have parameters and no fixed URL; list their pages here: ${dynamic.join(', ')}`);
+// The pages of routes with a parameter, by route file.
+const PARAM_PAGES = {
+  'docs/[page].tsx': () =>
+    listFiles(path.join(site, 'content/docs'))
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => `/docs/${f.replace(/\.md$/, '')}`),
+};
+
+const found = pagePaths(listFiles(path.join(site, 'src/routes')));
+const unlisted = found.dynamic.filter((route) => !PARAM_PAGES[route]);
+if (unlisted.length) {
+  console.error(`prerender: these routes have parameters and no fixed URL; list their pages here: ${unlisted.join(', ')}`);
   process.exit(1);
 }
+const pages = [...found.pages, ...found.dynamic.flatMap((route) => PARAM_PAGES[route]())];
 
 let failed = false;
 for (const page of pages) {

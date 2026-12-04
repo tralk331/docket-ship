@@ -14,7 +14,7 @@ Wordmark `docket-ship` · Docs · Dashboard · GitHub
 
 ### Hero
 
-Layout: text on the left, the check sheet on the right from `lg` up.
+Layout: text on the left, the drawing on the right from `xl` up; above it below that.
 
 # Your repo is the tracker.
 
@@ -25,16 +25,19 @@ on one dashboard.
 
 [Get started](/docs/getting-started) (button) · [See the dashboard](https://dashboard.docketship.app)
 
-Layout: a sheet labelled `CHECK`, holding:
+Layout: a drawing of one doc set. The `orders` spec sheet, decision
+`D-0014` "Orders take no payment in v1" and ticket `T-0031` "Build order
+flow v1", joined by leaders with balloons 1 and 2. A check sheet under the
+spec holds the real output for this set:
 
 ```
 $ docket-ship check
-docs/spec/orders.md:1: warning: D-0001 affects this spec but is not cited in it
-docs/work/T-0001-build-the-order-form.md:1: error: 'blocked_by' lists T-0009, which is not a known ticket
-docket-ship: 1 error, 1 warning in 3 docs
+docket-ship: 0 errors, 0 warnings in 3 docs
 ```
 
 Caption: The checker runs after every doc edit in Claude Code, and in CI.
+
+Notes: 1 The spec cites the decision. 2 The ticket names its spec.
 
 ### Why I made it
 
@@ -79,7 +82,16 @@ Label: WHAT CHECK CATCHES
 `docket-ship check` reads every doc and prints one line per problem, with the
 file and line. It exits 1 on errors, so it can fail a build.
 
-Layout: register rows.
+Layout: beside the register rows, a drawing of `T-0031` blocked by a
+missing `T-0029`, with the real output:
+
+```
+$ docket-ship check
+docs/work/T-0031-build-order-flow-v1.md:1: error: 'blocked_by' lists T-0029, which is not a known ticket
+docket-ship: 1 error, 0 warnings in 3 docs
+```
+
+Then register rows.
 
 - A ticket blocked by a ticket that doesn't exist.
 - A spec that still cites a superseded decision.
@@ -105,7 +117,7 @@ It adds four skills and a hook. The hook runs the checker after every doc
 edit and only speaks up when something is wrong, so Claude fixes it in the
 same turn.
 
-Layout: register rows, the skill name in mono register blue.
+Layout: register rows, the skill name in mono.
 
 | Skill | Does |
 | ----- | ---- |
@@ -134,8 +146,8 @@ Layout: three facts as a title block, then the screenshot.
 | --------- | ----------- | ----------- |
 | It never writes to a repo, so it can't disagree with one. | Run it on your own machine or server. | Nothing to sign into, and no database of its own. |
 
-Screenshot: the Tickets view on docket-ship's own docs.
-Caption: docket-ship's own tickets, read from this repo.
+Screenshot: the Overview on docket-ship's own docs.
+Caption: The overview of docket-ship's own docs, read from this repo.
 
 [Open the demo dashboard](https://dashboard.docketship.app) · [Host your own](/docs/dashboard)
 

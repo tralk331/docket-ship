@@ -1,6 +1,6 @@
 ---
 name: docket-ship
-description: The team dashboard as a drawing register; each project a sheet with a title block, revision table and change notices.
+description: The team dashboard as a drawing register; each project a sheet with a title block, revision table and change notices. The public site draws the doc set itself at a larger scale.
 colors:
   film: "#fbfcfd"
   sheet: "#ffffff"
@@ -71,10 +71,45 @@ typography:
     fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
     fontSize: "0.75rem"
     fontWeight: 500
+  site-display:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "3.75rem"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.03em"
+  site-lead:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: "-0.005em"
+  site-doc-title:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  site-body:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  site-doc-body:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.65
+  site-label:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    letterSpacing: "0.08em"
+    fontVariation: "\"wdth\" 75"
 rounded:
   none: "0px"
   focus: "1px"
   tab: "3px"
+  mark: "50%"
 spacing:
   hair: "1px"
   cell-y: "6px"
@@ -145,6 +180,46 @@ components:
     typography: "{typography.meta}"
     rounded: "{rounded.none}"
     padding: "8px 10px"
+  button-primary:
+    backgroundColor: "{colors.register}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.tab}"
+    padding: "8px 16px"
+  button-primary-hover:
+    backgroundColor: "{colors.graphite}"
+    textColor: "{colors.sheet}"
+  doc-sheet-head:
+    backgroundColor: "{colors.titleblock}"
+    textColor: "{colors.graphite-soft}"
+    typography: "{typography.label}"
+    height: "36px"
+    padding: "0 12px"
+  site-section-head:
+    backgroundColor: "{colors.titleblock}"
+    textColor: "{colors.graphite-soft}"
+    typography: "{typography.site-label}"
+    height: "40px"
+    padding: "0 32px"
+  balloon:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.mark}"
+    size: "22px"
+  copy-command:
+    backgroundColor: "{colors.film}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.none}"
+    padding: "12px 16px"
+  docs-nav-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.graphite}"
+    typography: "{typography.nav}"
+    rounded: "{rounded.tab}"
+    padding: "6px 12px"
+  docs-nav-item-current:
+    backgroundColor: "{colors.register}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.tab}"
 ---
 
 # Design System: docket-ship
@@ -157,10 +232,13 @@ The dashboard reads like an engineering drawing set laid out on a light table. E
 
 Density is that of a working document, not a marketing page: 13px rows, 11px condensed caps labels, cells divided by hairline rules, no decoration beyond the frame. Structure comes from rules and cell grids, never from cards, shadows or tinted panels. The system refuses the tracker dashboard of KPI tiles, rounded cards and status pills.
 
+The public site (`site/`) is the same drawing set at the scale of a drawing table. Its home page is a general arrangement drawing of a doc set: a spec, the decision it cites and the ticket that builds it, drawn as sheets and joined by leader lines at their ids, then one framed sheet per section of the page. The docs are pages of one sheet each beside a page list. Both apps take their tokens, fonts and generic parts from `packages/ui` (D-0024), so a rule here holds in both unless it names one app.
+
 The design hook and detector run on this project, so every new surface is checked against these rules as it is written.
 
 **Key Characteristics:**
-- Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs.
+- Framed sheets (1.5px graphite) on a near-white film ground; square corners everywhere but the 3px tabs and buttons, and the round drafting marks (balloons and leader dots).
+- Leader lines (1.5px graphite, orthogonal, ending in a dot) join a reference to its target, as on a drawing; the site's only motion moment is those leaders drawing once on load.
 - Title blocks as `<dl>` cell grids divided by 1px rules, never as stat cards.
 - Condensed uppercase labels from Archivo's own width axis; JetBrains Mono for ids and paths.
 - Revision red reserved for markup: clouds, delta triangles, held-by, trouble values and notes, always with words.
@@ -171,20 +249,23 @@ The design hook and detector run on this project, so every new surface is checke
 A cool, nearly colourless drafting palette: graphite greys on film, one blue for the register and one red for markup.
 
 ### Primary
-- **Register Blue** (`register`): navigation and identity. The active tab's fill, every decision, ticket and spec id, inline action links (breadcrumb trail, "Clear filters", "View file"), the active filter's border, the `doing` status word and the focus ring. It means "this is a reference you can follow" or "you are here".
+- **Register Blue** (`register`): navigation and identity. The active tab's fill, every decision, ticket and spec id, inline action links (breadcrumb trail, "Clear filters", "View file"), the active filter's border, the `doing` status word and the focus ring. On the site, also the one filled button, the current docs page in the page list, link text in docs prose, previous/next titles, a hovered or focused leader and the outline of the sheet it points at. It means "this is a reference you can follow" or "you are here".
 - **Register Tint** (`register-tint`): text selection only.
 
 ### Secondary
-- **Revision Red** (`revision`): the markup pen. Revision clouds, numbered delta triangles, `held by` chains (the ids in them included), the word `held`, `urgent` priority and the Urgent band head, trouble values in the title block (blocked > 0, check errors, failed read, urgent priority), trouble notes and "changed" counts. Nothing decorative is ever red.
+- **Revision Red** (`revision`): the markup pen. Revision clouds, numbered delta triangles, `held by` chains (the ids in them included), the word `held`, `urgent` priority and the Urgent band head, trouble values in the title block (blocked > 0, check errors, failed read, urgent priority), trouble notes and "changed" counts. On the site, only the drawing of a mistake the checker caught: the broken leader, the dashed outline where the missing doc would be, its id, and the checker's error line. Nothing decorative is ever red.
 
 ### Neutral
-- **Drawing Film** (`film`): the page ground behind the sheets, and the inset ground of code blocks inside a sheet.
-- **Sheet White** (`sheet`): the sheet face, title-block cells and the masthead.
-- **Graphite** (`graphite`): body text, sheet frames, the masthead's 2px bottom rule, `high` priority, quiet links (project names, assignees).
+- **Drawing Film** (`film`): the page ground behind the sheets, and the inset ground of code blocks inside a sheet (the site's copy-command block, command output and docs code blocks included).
+- **Sheet White** (`sheet`): the sheet face, title-block cells, the masthead and the site footer.
+- **Graphite** (`graphite`): body text, sheet frames, the masthead's 2px bottom rule (and the site footer's 2px top rule), leader lines, dots and balloons at rest, the filled button's hover fill, `high` priority, quiet links (project names, assignees).
 - **Graphite Soft** (`graphite-soft`): labels, dates, branch and commit, meta lines, context lines, secondary notes, warning notes, label tags, ids not in the repository, and the titles of superseded or rejected decisions and closed tickets.
 - **Graphite Faint** (`graphite-faint`): defined for inert, unbuilt navigation; no surface uses it now that every view is built. Not for readable content.
 - **Rule** (`rule`): the 1px dividers between title-block cells, table-head and group-head rules, idle filter-select and label-tag borders, the underline of quiet links, dashed warning-note borders, the scrollbar thumb.
-- **Title-block Grey** (`titleblock`): column-head bands, row dividers inside lists, tab hover.
+- **Title-block Grey** (`titleblock`): column-head bands, row dividers inside lists, tab hover; on the site also the head band of every drawn sheet and section sheet, docs table heads, the border of code blocks on film, and the hover fill of page-list items, the Copy button and previous/next links.
+
+### Browser surfaces
+The site declares `color-scheme: light` and a `theme-color` of sheet white, so the browser's own chrome stays in the drawing's colours. Its favicon is the system in 32px: a sheet-white sheet in a 2px graphite frame on film, with a register-blue leader jogging out of it to a dot.
 
 ### Named Rules
 **The Markup Pen Rule.** Revision red marks change or trouble and nothing else. If an element is red, the visitor must be able to say what changed or what is wrong, in words on the page.
@@ -214,10 +295,22 @@ A cool, nearly colourless drafting palette: graphite greys on film, one blue for
 - **Label** (600, 0.6875rem, 0.08em, uppercase, condensed): title-block cell labels, column heads, section, band and month heads, filter names, relation names. Priority words use the same treatment at 0.75rem and 0.06em.
 - **Id** (JetBrains Mono 500, 0.75rem, register blue): decision, ticket and spec ids. Paths use mono at 0.6875rem in notes and 0.75rem in a document's File relation; ids inside a title block use 0.8125rem.
 
+### Site display ramp (public site only)
+The same families and roles, set larger for reading at a distance. The dashboard ramp above stays as it is; these sizes never appear in the dashboard.
+- **Site display** (700, 2.75rem; 3.5rem from 768px; 3.75rem from 1280px; 1.02, -0.03em): the hero headline, one per site. No label sits above it.
+- **Site lead** (500, 1.25rem; 1.375rem from 768px; 1.5, -0.005em, 34 to 44ch): the opening paragraph of a home section.
+- **Site body** (400, 1.0625rem, 1.625, max 60 to 68ch): running text on the home page and a docs page's description under its title. Lists and fact values beside it use 0.9375rem.
+- **Doc title** (600, 2rem, 1.25, -0.02em): a docs page's `h1`, and the docs index heading.
+- **Doc body** (400, 1rem, 1.65): docs prose, its measure set by the 42rem article (about 72ch). `h2` 700 at 1.25rem (-0.01em, 1.35), `h3` 700 at 1rem.
+- **Site label** (the Label at 0.8125rem): the head band of a home section sheet. Every other label on the site, drawn sheets and docs included, keeps 0.6875rem.
+- **Sheet title** (600, 1.0625rem) with a 0.75rem graphite-soft subline: the title row of a drawn doc sheet. Spec lines and title-block values in a drawn sheet use 0.875rem.
+
 ### Named Rules
 **The Stencil Label Rule.** Every field name is a condensed uppercase label set from Archivo's own width axis. Don't load a separate narrow family, and don't use the label style above a heading as a decorative tag: a label names a field, a column or a sheet section.
 
 **The Mono Means Identifier Rule.** Mono is for ids, paths, branches, commits and config text. Prose and titles never go mono.
+
+**The Same World Larger Rule.** The site scales sizes, never roles: its headline is still Archivo bold, its section names are still condensed labels, its ids are still mono. A site size never leaks into the dashboard.
 
 ## Layout
 
@@ -229,27 +322,79 @@ The title block is a grid with a 1px gap over a rule-coloured ground, which draw
 
 The other views draw on one sheet each, capped at 72rem (the document page at 56rem): a page heading, then a frame holding, top to bottom, the filter bar, the title block, a column head and the register rows, with group heads (priority bands on Tickets, months on Decisions) between runs of rows. Every register uses the same 5.25rem id column, so ids align across views; the overview's change notices keep 4.75rem. Extra columns (Project, Assignee, Date; the Projects table's Open, Doing, Blocked, Check, Read, Latest rev) appear from 768px; below that they fold into the row's meta line, and the column head drops their labels. The project page sets its Specs and Decisions frames over its Open tickets frame in a two-column grid from 1024px, 24px apart; the document page stacks its header frame and Links frame 24px apart.
 
+### The public site
+Every site page sits in an 84rem column with the same 20px / 32px page padding as the dashboard, under the shared masthead and over a footer.
+
+**Home.** The hero is a grid: from 1280px a 22rem copy column beside the drawing, 48px apart; below that the copy (max 40rem) sits above the drawing. The drawing places its sheets absolutely from 1024px (the spec 380px wide at left, a 300px column at right holding the decision and the ticket, a check strip under the spec and the notes sheet under the ticket, 28px gaps) so leaders can run across the gap between them. Below 1024px the drawing is a single 30rem column, the sheets stacked decision, spec, ticket and joined by 48px vertical leaders. Each section after the hero is a full-width section sheet, 48px apart (64px from 768px), its body padded 28px by 20px (40px by 32px from 768px). Inside, sections split into two columns from 1024px, 48px apart: a lead paragraph or drawing on one side, a list, register or picture on the other.
+
+**Fixed rows.** A drawn doc sheet's rows have fixed heights (head 36px, title 64px, spec line 44px, title block 56px, frame 1.5px), so a leader lands on a row's middle by arithmetic, not by measuring the page. A new drawing keeps these heights or adds a row height of its own; it never lets a row grow with its text (text truncates instead).
+
+**Docs.** From 1024px a 14rem sticky page list sits left of the page, 40px apart; below that the list folds into a Contents disclosure above the page. The article is one sheet capped at 42rem, so the frame is sized to the measure. From 1280px an "On this page" rail (12rem, sticky) sits to its right, 40px apart. The article's header and body are padded 20px horizontally (40px from 768px).
+
 ## Elevation & Depth
 
-Completely flat. There are no shadows anywhere. Depth is drawn, not lit: the 1.5px graphite sheet frame, the 2px graphite masthead rule, 1px rule dividers and the title-block grey band are the only layering devices, and the film ground being a hair darker than the sheet face is what lifts a sheet off the page.
+Completely flat. There are no shadows anywhere. Depth is drawn, not lit: the 1.5px graphite sheet frame, the 2px graphite masthead rule, 1px rule dividers and the title-block grey band are the only layering devices, and the film ground being a hair darker than the sheet face is what lifts a sheet off the page. On the site, the 2px graphite footer rule closes the page the way the masthead rule opens it, and a target sheet is singled out with a 2px register-blue outline (3px offset), drawn around it rather than lifting it.
 
 ### Named Rules
 **The Drawn Not Lit Rule.** Separate things with rules and frames. If a surface seems to need a shadow, it needs a frame or a divider instead.
 
 ## Shapes
 
-Square. Sheets, cells, notes, table heads, filter selects, label tags and code blocks have 0 radius. Tabs take 3px, the system's maximum; the focus ring takes 1px. Line weights carry the hierarchy: 2px for the masthead base, 1.5px for sheet frames and title-block bounds, 1px for dividers and note borders. Notes use dashed borders (red for trouble, rule grey for warnings), the drafter's convention for an annotation rather than part of the drawing.
+Square. Sheets, cells, notes, table heads, filter selects, label tags and code blocks have 0 radius. Tabs, the filled button and docs page-list items take 3px, the system's maximum for anything that holds content; the focus ring takes 1px. The one round form is the drafting mark: a leader's 7px dot and the 22px numbered balloon are circles, as they are on a drawing. Line weights carry the hierarchy: 2px for the masthead base and the site footer's top, 1.5px for sheet frames, title-block bounds, leaders and balloon rims, 1px for dividers and note borders. Dashed lines mean annotation or absence: notes (red for trouble, rule grey for warnings), and on the site a broken leader and the outline of a doc that does not exist, both in revision red.
 
-The two recurring silhouettes are markup marks: the scalloped revision cloud and the numbered delta triangle.
+The recurring silhouettes are drafting marks: the scalloped revision cloud, the numbered delta triangle, the orthogonal leader with its dot, and the numbered balloon.
 
 ## Components
 
 ### Navigation (masthead tabs)
 Plain and flat, on the sheet-white masthead with a 2px graphite base rule.
 - **Shape:** 3px corners, 6px by 12px padding, 4px between tabs.
-- **Default:** graphite text, no fill. **Hover:** title-block grey fill, 150ms colour transition (the system's only motion).
+- **Default:** graphite text, no fill. **Hover:** title-block grey fill, 150ms colour transition (see Motion).
 - **Current:** register blue fill, white semibold text, `aria-current="page"`. Project and document pages mark Projects as current.
 - **Mobile:** the tab row scrolls horizontally; the masthead wraps.
+- **Site:** the same bar from `packages/ui` with Docs, Dashboard and GitHub; Docs is current on every docs page.
+
+### Filled button
+The one filled control, shared by both apps (sign-in and connect on the dashboard, Get started on the site): register-blue fill, white semibold 0.875rem, 3px corners, 8px by 16px. Hover turns the fill graphite in 150ms. The site sets it at 0.9375rem, 10px by 20px. One per view region; a second action beside it is a register-blue underlined link, never a second button.
+
+### Motion
+**The One Drawing Moment Rule.** The system moves in two ways only. Everywhere, state changes are a 150ms colour change: text, fill, border and underline colour; the outline colour of a target sheet; and the one transform, the docs Contents chevron turning 90° in 150ms as it opens (instantly under reduced motion). Once, on the site's hero drawing, each leader line draws on page load from its reference to its target: a clip-path reveal over 700ms on an exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`), the second leader 200ms after the first. The sheets are there from the start and never animate; only the line is drawn. Under `prefers-reduced-motion` nothing draws: the leaders are simply there. Nothing else enters, scrolls in, fades or loops.
+
+### Drawn doc sheet (site)
+A spec, decision or ticket drawn as a sheet, so the home page shows the doc model rather than describing it. 1.5px graphite frame, sheet white, square, rows at fixed heights (see Layout):
+- **Head band** (36px): title-block grey, 1px rule below, the kind of doc as a Label at left, its mono id or path (0.75rem graphite soft, since a drawn sheet's own id is not a link) at right, truncating.
+- **Title row** (64px): the doc's title in 600 at 1.0625rem, a graphite-soft 0.75rem subline naming its sections.
+- **Spec lines** (44px each, 1px title-block-grey rule above): a Label in a 4.25rem column, the line in 0.875rem, and at the right any citation as a mono 0.75rem register-blue link underlined at 40%.
+- **Title block** (56px, 1px rule above): two or three ruled cells, Label over a 0.875rem medium value. An id or slug in a cell is mono 0.75rem graphite; only one that links (the ticket's `specs` entry) is register blue and underlined.
+- **Strips:** the check strip and notes sheet reuse the head band with a plain Label, then film-ground command output or 44px note rows each led by its balloon.
+
+### Leader lines (site)
+- **Leader:** a 1.5px graphite line from a reference on one sheet to its target on another, as one orthogonal jog: out horizontally, along a vertical at the middle of the gap, then on to the target row's middle. A 7px dot marks the target end. Below 1024px, where the sheets stack, a 48px vertical leader runs down from the sheet above (its target), dot at the top.
+- **Balloon:** a 22px circle, 1.5px rim in the leader's colour, sheet-white fill, the number in mono 600 at 0.6875rem, centred on the leader's vertical run; the same balloon leads the matching line in the notes sheet. Decorative (`aria-hidden`); the figure's label says what the drawing shows.
+- **Pointing at a reference:** hovering or focusing an id in the drawing turns its leader, dot and balloon register blue and outlines the target sheet in 2px register blue, 3px out, both as 150ms colour changes.
+- **Broken leader:** a reference to a doc the repository does not have is a dashed 1.5px revision-red leader, without a dot, running to a dashed red outline where the missing sheet would be: a head with the Label and the red mono id, and "Not in this repo." in graphite soft. The checker's real output follows on film with only the error line red.
+
+### Section sheet (site home)
+Each section of the home page is one sheet: 1.5px graphite frame, then a 40px title-block-grey head band (1px rule below) holding the section's `h2` as a Site label, then the body. The label in the band is the heading; nothing sits above a heading as a tag.
+
+### Facts row
+A ruled row of short facts: a `<dl>` grid with 1px rule gaps and rules above and below, one to three columns. Each cell (16px, 20px across from 768px) is a Label over a 0.9375rem value, with an optional mono 0.75rem graphite-soft foot pinned to the bottom (an example id or path; not a link, so not blue). Facts in words, never numbers dressed as KPIs.
+
+### Copy command
+A command on the film ground in a 1px title-block-grey border: the command in mono 0.8125rem (12px by 16px, scrolling sideways), and at the right, behind a 1px title-block-grey rule, a Copy button in 0.875rem medium register blue that takes a title-block-grey fill on hover. After copying the word changes to "Copied" for two seconds, announced politely. The command is plain text, selectable without scripts.
+
+### Docs shell (site)
+- **Page list** (sidebar from 1024px): groups headed by Labels, pages as 0.875rem graphite items (6px by 12px, 3px corners) with a title-block-grey hover; the current page takes the tab's register-blue fill and white semibold text with `aria-current="page"`.
+- **Contents** (below 1024px): the same list inside a sheet-framed disclosure; the summary reads "Contents" in 0.875rem semibold with a 16px graphite-soft SVG chevron that turns to point down when open. The list opens under a 1px rule.
+- **Article:** one sheet capped at 42rem. A header (Doc title, then the description in Site body graphite soft) over a 1px rule; the prose; previous and next as two cells under a 1px rule (a Label "Previous" or "Next" over the page title in 0.9375rem semibold register blue, next aligned right, title-block-grey hover); then "Edit this page on GitHub" in 0.875rem graphite soft, underlined, over a 1px title-block-grey rule.
+- **On this page** (from 1280px): a Label over the page's sections as 0.875rem graphite-soft links against a 1px rule at the left; hover darkens the text and that stretch of the rule to graphite.
+- **Docs index:** one sheet: the header, then per group a title-block-grey band with the Label `h2` and a 0.75rem graphite-soft line on what the group covers, then rows of page title (0.9375rem semibold register blue) and description (0.875rem graphite soft), side by side from 768px, title-block-grey rules between and a film-ground hover.
+
+### Docs prose
+Markdown inside the article, in Doc body. Blocks 16px apart; `h2` 44px above, `h3` 32px above, 10px under either. Links are register blue with a 45% register-blue underline that goes solid on hover. Inline code is mono at 0.8125em. Code blocks sit on film in a 1px title-block-grey border (12px by 16px, 0.8125rem, 1.6) and scroll sideways. Lists indent 20px, square markers for bullets and decimals for steps, both graphite soft, 6px between items. **Tables are title blocks:** a title-block-grey head band of condensed Labels between 1px rules, 0.875rem rows with 1px title-block-grey rules, 8px by 12px cells, scrolling sideways on a phone.
+
+### Footer (site)
+Sheet white under a 2px graphite top rule, 64px below the page: the wordmark with the release version beside it in mono 0.75rem graphite soft, then Docs, Dashboard, GitHub, Releases and MIT license as 0.875rem graphite links that underline on hover.
 
 ### Page heading
 The headline, then a context line in nav size, graphite soft, on the same baseline ("20 open tickets across 2 projects, by priority"; a project's branch and commit in mono; a document's type and mono id in graphite). The change group (delta triangle and "N changed since your last visit") joins it after a "·". Project and document pages put a breadcrumb trail above in nav size: register-blue underlined links separated by " / ". Below 1024px the read-only meta line prints under the heading in meta size.
@@ -344,11 +489,15 @@ Focus is a 2px register-blue outline, 2px offset, 1px radius, on every focusable
 - **Do** draw every view on a sheet: filter bar, title block, ruled column head, then rows on the shared 5.25rem id column.
 - **Do** colour only the trouble word itself ("open · held": only "held" is red), and set non-accepted decision status in parentheses after the title.
 - **Do** keep filters in the URL and apply them on change; mark an active filter with a register-blue border.
+- **Do** join a reference to its target with a 1.5px graphite orthogonal leader ending in a 7px dot, numbered by a balloon, and keep drawn sheet rows at their fixed heights so leaders land by arithmetic.
+- **Do** head every site section with a sheet's title-block-grey band holding its Label `h2`.
+- **Do** use the site display ramp only on the public site; the dashboard keeps its own sizes.
 
 ### Don't:
 - **Don't** use KPI tiles, rounded cards or coloured status pills; states are words in a row, not badges.
 - **Don't** add shadows, gradients or tinted panels to separate content; use rules and frames.
-- **Don't** round anything beyond 3px, and keep 3px for tabs; selects and label tags are square.
+- **Don't** round anything that holds content beyond 3px, and keep 3px for tabs, the filled button and page-list items; selects and label tags are square. Circles are for drafting marks only (balloons and leader dots).
 - **Don't** use revision red for anything that is not a change or a problem, and never let colour alone carry a state.
 - **Don't** use register blue for emphasis or headings; it is for references and the current location.
-- **Don't** add motion beyond the 150ms colour change on tab hover until a motion rule is recorded here.
+- **Don't** add motion beyond the One Drawing Moment Rule: 150ms colour changes (and the Contents chevron's turn) everywhere, the hero leaders drawing once on load, and nothing at all under reduced motion. No entrances, scroll reveals or animated sheets.
+- **Don't** put a label above a heading as an eyebrow or kicker; a section's name is its heading, set in the sheet's head band.

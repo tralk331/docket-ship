@@ -1,9 +1,20 @@
+import { readFileSync } from 'node:fs';
 import { fileRoutes } from 'filesystem-routing/vite';
 import { defineConfig } from 'vitest/config';
 import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 
+import docs from './scripts/docs-plugin';
+
+// The release the site describes: the CLI workspace's version.
+const cargo = readFileSync(new URL('../cli/Cargo.toml', import.meta.url), 'utf8');
+const version = /\[workspace\.package\][^[]*?\nversion = "([^"]+)"/.exec(cargo)?.[1];
+if (!version) throw new Error('site: no [workspace.package] version in cli/Cargo.toml');
+
 export default defineConfig({
+  define: {
+    __VERSION__: JSON.stringify(version),
+  },
   plugins: [
     solid({
       // SSR start mode, so every page renders to HTML on the server. Search
@@ -24,6 +35,8 @@ export default defineConfig({
       extensions: ['.jsx', '.tsx'],
     }),
     fileRoutes({ types: true }),
+    // `virtual:docs`: site/content/docs rendered from markdown at build time.
+    docs(),
     // Tailwind v4: the entry is src/App.css; the shared theme registers
     // @docket-ship/ui's own files for scanning.
     tailwindcss(),
@@ -33,7 +46,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['scripts/**/*.test.mjs', 'src/**/*.test.{ts,tsx}'],
+    include: ['scripts/**/*.test.{mjs,ts}', 'src/**/*.test.{ts,tsx}'],
   },
   build: {
     target: 'esnext',

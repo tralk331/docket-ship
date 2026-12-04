@@ -23,8 +23,20 @@ without running scripts, but the site needs no server:
 3. In the browser each page hydrates, and links then navigate without a full
    reload.
 
-A route with a parameter (`[slug].tsx`) has no fixed URL, so the prerender
-stops and asks for its pages to be listed in the script.
+A route with a parameter (`[slug].tsx`) has no fixed URL, so the script
+lists its pages in `PARAM_PAGES`; a parameter route missing from that list
+stops the build.
+
+## Docs content
+
+The docs pages are markdown in [`content/docs`](content/docs), one file per
+page, with a `title`, `description`, `group` (Start, Guides or Reference)
+and `order` header. `scripts/docs-plugin.ts` renders them at build time as
+the `virtual:docs` module. A page can pull a file, or one `## Heading`
+section of it, from elsewhere in the repo with
+`<!-- include: path#Heading -->`, so the reference pages show the
+conventions and the checks spec as they are. The tests fail on an em or en
+dash anywhere in the docs or the route files.
 
 ## Scripts
 
@@ -41,11 +53,12 @@ Lint runs from the repo root: `npm run lint`.
 
 ## Deploying on Vercel
 
-`vercel.json` sets the build command, the output directory (`dist/client`),
-the `/docs` redirect and long caching for `/assets`. In the Vercel project:
+`vercel.json` sets the build command, the output directory (`dist/client`)
+and long caching for `/assets`. In the Vercel project:
 
 - **Root Directory:** `site`, with "Include files outside the root directory
-  in the Build Step" on, since the site imports `../packages/ui`. Vercel
+  in the Build Step" on, since the site imports `../packages/ui` and builds
+  its docs and version from files elsewhere in the repo. Vercel
   finds the npm workspace and installs from the repo root.
 - Leave the framework, build, output and install settings at their defaults;
   `vercel.json` covers them.

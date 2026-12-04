@@ -3,7 +3,6 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/client",
-  "redirects": [{ "source": "/docs", "destination": "/docs/getting-started", "permanent": false }],
   "headers": [
     {
       "source": "/assets/(.*)",

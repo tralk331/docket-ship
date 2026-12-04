@@ -1,2 +1,4 @@
 dist
 .vercel
+# Impeccable review captures: regenerated at each review, not kept
+.impeccable/review/

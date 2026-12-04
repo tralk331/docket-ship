@@ -1,3 +1,212 @@
 @import 'tailwindcss';
 /* Tokens, fonts and base styles, shared with the dashboard (D-0024). */
 @import '@docket-ship/ui/theme.css';
+
+@theme {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+}
+
+@layer components {
+  /* A leader line on the drawing: from a reference on one sheet to its
+     target on another, as one orthogonal jog across the gap between them.
+     The box spans the gap horizontally and the two ends vertically; the
+     halves draw the two horizontal runs and the vertical between them. */
+  .leader {
+    position: absolute;
+    pointer-events: none;
+    color: var(--color-graphite);
+    transition: color 150ms;
+  }
+  .leader::before,
+  .leader::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border: 0 solid currentColor;
+  }
+  .leader::before {
+    left: 0;
+    width: 50%;
+    border-right-width: 1.5px;
+  }
+  .leader::after {
+    left: 50%;
+    right: 0;
+  }
+  /* Rises from bottom-left to top-right. */
+  .leader[data-rise='up']::before {
+    border-bottom-width: 1.5px;
+  }
+  .leader[data-rise='up']::after {
+    border-top-width: 1.5px;
+  }
+  /* Falls from top-left to bottom-right. */
+  .leader[data-rise='down']::before {
+    border-top-width: 1.5px;
+  }
+  .leader[data-rise='down']::after {
+    border-bottom-width: 1.5px;
+  }
+  .leader-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  /* Pointing at an id in a drawing turns its leader register blue and
+     outlines the sheet it points to. */
+  .drawing:has([data-ref='1']:is(:hover, :focus-visible)) [data-leader='1'],
+  .drawing:has([data-ref='2']:is(:hover, :focus-visible)) [data-leader='2'] {
+    color: var(--color-register);
+  }
+  [data-target] {
+    transition: outline-color 150ms;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+  }
+  .drawing:has([data-ref='1']:is(:hover, :focus-visible)) [data-target='1'],
+  .drawing:has([data-ref='2']:is(:hover, :focus-visible)) [data-target='2'] {
+    outline-color: var(--color-register);
+  }
+
+  /* The one motion moment: each leader draws once on load, from the
+     reference to its target. The sheets are there from the start. */
+  @media (prefers-reduced-motion: no-preference) {
+    .leader[data-from='left'] {
+      animation: leader-from-left 700ms var(--ease-out-expo) both;
+    }
+    .leader[data-from='right'] {
+      animation: leader-from-right 700ms var(--ease-out-expo) both;
+    }
+  }
+  @keyframes leader-from-left {
+    from {
+      clip-path: inset(-4px 100% -4px -4px);
+    }
+    to {
+      clip-path: inset(-4px -4px -4px -4px);
+    }
+  }
+  @keyframes leader-from-right {
+    from {
+      clip-path: inset(-4px -4px -4px 100%);
+    }
+    to {
+      clip-path: inset(-4px -4px -4px -4px);
+    }
+  }
+
+  /* A docs page's text. The sheet frame and page head come from the
+     components; this sets what markdown renders inside them. */
+  /* The measure comes from the article's width (about 72ch). */
+  .doc {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .doc > * + * {
+    margin-top: 1rem;
+  }
+  .doc h2 {
+    margin-top: 2.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  .doc h3 {
+    margin-top: 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .doc h2 + *,
+  .doc h3 + * {
+    margin-top: 0.625rem;
+  }
+  .doc p strong {
+    font-weight: 600;
+  }
+  .doc a {
+    color: var(--color-register);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-register) 45%, transparent);
+  }
+  .doc a:hover {
+    text-decoration-color: currentColor;
+  }
+  .doc a.cite {
+    white-space: nowrap;
+  }
+  .doc code {
+    font-family: var(--font-mono);
+    font-size: 0.8125em;
+  }
+  .doc pre {
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-titleblock);
+    background: var(--color-film);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    max-width: none;
+  }
+  .doc pre code {
+    font-size: inherit;
+  }
+  .doc ul,
+  .doc ol {
+    padding-left: 1.25rem;
+  }
+  .doc ul {
+    list-style: square;
+  }
+  .doc ol {
+    list-style: decimal;
+  }
+  .doc li + li {
+    margin-top: 0.375rem;
+  }
+  .doc li::marker {
+    color: var(--color-graphite-soft);
+  }
+  /* Tables are title blocks: a grey head band of condensed labels, ruled rows. */
+  .doc table {
+    width: 100%;
+    max-width: none;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    display: block;
+    overflow-x: auto;
+  }
+  .doc thead th {
+    background: var(--color-titleblock);
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    font-stretch: condensed;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-graphite-soft);
+    text-align: left;
+    padding: 0.3rem 0.75rem;
+    white-space: nowrap;
+  }
+  .doc td {
+    border-bottom: 1px solid var(--color-titleblock);
+    padding: 0.5rem 0.75rem;
+    vertical-align: top;
+  }
+  .doc td:first-child code {
+    white-space: nowrap;
+  }
+}

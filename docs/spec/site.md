@@ -23,7 +23,7 @@ hydrates in the browser. Serving the site needs no server.
 | Route | Page |
 | ----- | ---- |
 | `/` | Home |
-| `/docs` | Redirects to `/docs/getting-started` |
+| `/docs` | The docs index: every page by group, with its one-line description |
 | `/docs/<page>` | One docs page (below) |
 
 The masthead on every page holds the wordmark (home), **Docs**, **Dashboard**
@@ -33,15 +33,15 @@ their own repos [D-0015], and the site says so next to its link.
 
 ## Home
 
-One column of framed sheets on the film ground, at most 72rem wide. Each
+One column of framed sheets on the film ground, at most 84rem wide. Each
 section is a sheet with a Label head, in this order:
 
 | Section | Holds |
 | ------- | ----- |
-| Hero | Headline, a two-sentence lede, **Get started** (the filled button) and **See the dashboard**. Beside it from `lg` up, under it below: a sheet with real `docket-ship check` output |
+| Hero | Headline, the lede, **Get started** (the filled button) and **See the dashboard**. Beside it from `xl` up, under it below: a drawing of one doc set (a spec, the decision it cites, the ticket that builds it) joined by leader lines at their ids, with the real `docket-ship check` output for that set |
 | Why it exists | The author's story in first person: the same problems with tracking progress and decisions on project after project, and why that led to keeping them in the repo |
 | The doc model | A three-cell title block (Spec, Decision, Ticket): what each holds and how it changes, and one line on how they link by id |
-| The checker | A register of what `check` catches, one row each, linking to the checks page |
+| The checker | A drawing of a ticket blocked by a ticket that doesn't exist, with the real error `check` prints for it, and a register of what `check` catches, one row each, linking to the checks page |
 | Claude Code | The install command, the four skills as register rows, the hook in one sentence |
 | The dashboard | The four questions it answers, three facts (read-only, self-hosted, no accounts), a screenshot of it on this repo's docs, links to the demo and to the hosting guide, and a line saying the demo asks for GitHub sign-in |
 | Install | Two columns: in Claude Code, and anywhere else; then three commands and a link to getting started |
@@ -52,8 +52,8 @@ current version.
 ## Docs
 
 A sidebar of pages under Label-style group heads, then the page at most 68ch
-wide. Below `lg` the sidebar becomes a "Contents" disclosure under the
-masthead. Each page ends with previous and next links and "Edit this page on
+wide, and from `xl` the page's sections beside it. Below `lg` the sidebar
+becomes a "Contents" disclosure under the masthead. Each page ends with previous and next links and "Edit this page on
 GitHub".
 
 | Group | Page | Route |

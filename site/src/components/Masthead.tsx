@@ -8,7 +8,7 @@ export default function Masthead(props: { current?: 'Docs' }) {
   return (
     <MastheadBar home={paths()}>
       <Tabs label="Site">
-        <Tab href="/docs/getting-started" current={props.current === 'Docs'}>
+        <Tab href="/docs" current={props.current === 'Docs'}>
           Docs
         </Tab>
         <Tab href={DASHBOARD_URL}>Dashboard</Tab>
